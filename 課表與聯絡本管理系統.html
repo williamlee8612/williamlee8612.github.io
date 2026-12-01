@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>承智教育 | 課表與聯絡本管理系統</title>
 
-    <!-- 1. Google Fonts Noto Sans TC（防跨作業系統亂碼） -->
+    <!-- 1. Google Fonts Noto Sans TC（防跨作業系統中文字型亂碼） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,13 +16,13 @@
     <!-- 3. Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- 4. 原生獨立樣式（禁用 :root 全域變數） -->
+    <!-- 4. 原生獨立樣式（禁用 :root 全域變數，所有尺寸與色碼明確宣告於自身 Class） -->
     <style>
         * {
             box-sizing: border-box;
         }
 
-        /* 鎖定一頁式視窗高度，由內部面板獨立捲動 */
+        /* 鎖定一頁式滿版視窗，由左右面板各自獨立捲動 */
         body {
             font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #F1F5F9;
@@ -35,7 +35,7 @@
             overflow: hidden;
         }
 
-        /* 頂部導覽列：固定高度 64px、深藍底白字 */
+        /* 頂部深藍導覽列：固定高度 64px */
         .admin-header-bar {
             height: 64px;
             flex-shrink: 0;
@@ -59,7 +59,7 @@
             margin: 0;
         }
 
-        /* 連線狀態燈號 */
+        /* 右上角系統連線狀態燈號 */
         .conn-status-pill {
             display: inline-flex;
             align-items: center;
@@ -88,23 +88,23 @@
             display: inline-block;
         }
 
-        /* 卡片容器樣式 */
+        /* 通用卡片容器 */
         .admin-card-box {
             background-color: #FFFFFF;
             border: 1px solid #E2E8F0;
             border-radius: 10px;
-            padding: 16px;
+            padding: 14px;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
         }
 
-        /* 輸入框與下拉選單 */
+        /* 表單輸入元件 */
         .admin-form-control {
             font-size: 13px;
             color: #1E293B;
             background-color: #FFFFFF;
             border: 1px solid #CBD5E1;
             border-radius: 6px;
-            padding: 5px 10px;
+            padding: 5px 8px;
             outline: none;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
@@ -156,32 +156,34 @@
             border-color: #94A3B8;
         }
 
-        /* 左側班級快速筆刷項目 */
-        .brush-class-item {
-            padding: 7px 10px;
-            border-radius: 6px;
+        /* 左側合併式「班級＋堂數」互動列（兼作快速排課筆刷） */
+        .merged-class-row {
+            padding: 8px 10px;
+            border-radius: 7px;
             border: 1px solid #E2E8F0;
             background-color: #F8FAFC;
             font-size: 12px;
-            font-weight: 600;
             color: #1E293B;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
             transition: all 0.15s ease;
+            user-select: none;
         }
 
-        .brush-class-item:hover {
+        .merged-class-row:hover {
             border-color: #93C5FD;
             background-color: #EFF6FF;
         }
 
-        .brush-class-item.brush-active {
+        /* 啟動快速筆刷＋單班高亮聚焦時的選中樣式 */
+        .merged-class-row.brush-active {
             background-color: #1E468A;
             color: #FFFFFF;
             border-color: #1E468A;
-            box-shadow: 0 2px 4px rgba(30, 70, 138, 0.25);
+            box-shadow: 0 2px 6px rgba(30, 70, 138, 0.28);
         }
 
         /* 月曆矩陣表格 */
@@ -260,7 +262,7 @@
             cursor: default !important;
         }
 
-        /* 課程膠囊標籤 */
+        /* 課程膠囊標籤：一般公開狀態 */
         .course-pill-public {
             display: inline-flex;
             align-items: center;
@@ -275,8 +277,10 @@
             margin: 1px;
             line-height: 1.25;
             word-break: break-all;
+            transition: all 0.15s ease;
         }
 
+        /* 課程膠囊標籤：未公開狀態 */
         .course-pill-private {
             display: inline-flex;
             align-items: center;
@@ -291,6 +295,31 @@
             margin: 1px;
             line-height: 1.25;
             word-break: break-all;
+            transition: all 0.15s ease;
+        }
+
+        /* 單班高亮聚焦模式：目標班級強調樣式 */
+        .course-pill-focused {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background-color: #1E468A;
+            color: #FFFFFF;
+            border: 1px solid #1E3A8A;
+            border-radius: 5px;
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 700;
+            margin: 1px;
+            line-height: 1.25;
+            word-break: break-all;
+            box-shadow: 0 1px 3px rgba(30, 70, 138, 0.35);
+            transition: all 0.15s ease;
+        }
+
+        /* 單班高亮聚焦模式：非目標班級淡化樣式 */
+        .course-pill-dimmed {
+            opacity: 0.25;
         }
 
         /* 狀態提示橫幅 Alert */
@@ -403,34 +432,57 @@
         <!-- ==================== 視圖一：左控右曆主畫面 ==================== -->
         <div id="view-schedule" class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 overflow-hidden">
 
-            <!-- 左半邊：班級列表 + 待補聯絡本 + 堂數統計 (佔 3 欄，內部獨立捲動) -->
-            <aside class="lg:col-span-3 flex flex-col gap-3 h-full overflow-y-auto pr-1">
+            <!-- 左半邊：班級堂數合併列表 + 待補聯絡本 (佔 3 欄，上下兩大區塊) -->
+            <aside class="lg:col-span-3 flex flex-col gap-3 h-full overflow-hidden">
 
-                <!-- 區塊 1：學期篩選與班級列表（支援點擊快速排課） -->
-                <div class="admin-card-box flex flex-col gap-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-sm font-bold text-slate-800">
-                            <i class="fa-solid fa-layer-group text-[#1E468A] mr-1"></i>班級列表
+                <!-- 上半部區塊：學期選單 ＋ 起訖區間 ＋ 班級堂數合併列表 -->
+                <div class="admin-card-box flex-1 flex flex-col gap-2.5 overflow-hidden">
+                    <!-- 標題與學期下拉選單 -->
+                    <div class="flex items-center justify-between gap-2 shrink-0">
+                        <span class="text-sm font-bold text-slate-800 whitespace-nowrap">
+                            <i class="fa-solid fa-layer-group text-[#1E468A] mr-1"></i>班級與堂數
                         </span>
-                        <select id="term-filter-select" onchange="onTermFilterChange()" class="admin-form-control font-semibold text-xs">
-                            <option value="ALL">全部學期</option>
+                        <select id="term-filter-select" onchange="onTermFilterChange()" class="admin-form-control font-semibold text-xs flex-1 max-w-[165px]">
+                            <option value="">請選擇學期</option>
                         </select>
                     </div>
 
-                    <div class="text-xs text-slate-500 bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200">
-                        <i class="fa-solid fa-wand-magic-sparkles text-[#1E468A] mr-1"></i>
-                        <span id="brush-status-hint">點選下方班級可直接點格子快速排課</span>
+                    <!-- 統計起訖日期與「連動月份／固定區間」切換 -->
+                    <div class="bg-slate-50 p-2 rounded-lg border border-slate-200 flex flex-col gap-1.5 shrink-0">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <label for="stat-start-date" class="text-xs font-bold text-slate-700">起：</label>
+                            <input type="date" id="stat-start-date" onchange="onManualStatDateChange()" class="admin-form-control flex-1 text-xs py-1">
+                        </div>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <label for="stat-end-date" class="text-xs font-bold text-slate-700">訖：</label>
+                            <input type="date" id="stat-end-date" onchange="onManualStatDateChange()" class="admin-form-control flex-1 text-xs py-1">
+                        </div>
+                        <div class="flex items-center justify-between pt-0.5 px-0.5">
+                            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none">
+                                <input type="checkbox" id="chk-sync-stat-month" checked onchange="onSyncStatModeToggle()" class="accent-[#1E468A] cursor-pointer">
+                                <span>切換月份時自動更新區間</span>
+                            </label>
+                            <span id="stat-mode-tag" class="text-[10px] font-bold text-[#1E468A] bg-blue-100 px-1.5 py-0.5 rounded">連動月份</span>
+                        </div>
                     </div>
 
-                    <!-- 班級清單滾動區 -->
-                    <div id="left-class-list" class="max-h-48 overflow-y-auto flex flex-col gap-1.5 pr-0.5">
-                        <div class="text-xs text-slate-400 text-center py-3">載入中...</div>
+                    <!-- 快速筆刷＋單班高亮聚焦操作提示 -->
+                    <div id="brush-hint-bar" class="text-xs text-slate-600 bg-blue-50/70 px-2.5 py-1.5 rounded border border-blue-200 flex items-center justify-between gap-2 shrink-0">
+                        <span id="brush-status-hint" class="truncate">請先選擇上方學期</span>
+                        <button id="btn-clear-brush" style="display: none;" onclick="clearBrushMode()" class="text-[11px] font-bold text-red-600 hover:underline shrink-0">
+                            取消選取
+                        </button>
+                    </div>
+
+                    <!-- 合併後的班級清單滾動區（預設留白，選學期後顯示） -->
+                    <div id="merged-class-stat-list" class="flex-1 overflow-y-auto flex flex-col gap-1.5 pr-0.5">
+                        <div class="text-xs text-slate-400 text-center py-8">請先從上方下拉選單選擇學期</div>
                     </div>
                 </div>
 
-                <!-- 區塊 2：待補填聯絡本提醒 -->
-                <div class="admin-card-box flex flex-col gap-2">
-                    <div class="flex items-center justify-between">
+                <!-- 下半部區塊：待補填聯絡本提醒 -->
+                <div class="admin-card-box h-[34%] min-h-[160px] flex flex-col gap-2 overflow-hidden">
+                    <div class="flex items-center justify-between shrink-0">
                         <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
                             <i class="fa-solid fa-clipboard-question text-red-500"></i>
                             <span>待補聯絡本</span>
@@ -438,35 +490,8 @@
                         <span id="missing-log-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">0 堂</span>
                     </div>
 
-                    <div id="missing-log-list" class="max-h-36 overflow-y-auto flex flex-col gap-1.5 pr-0.5">
-                        <div class="text-xs text-slate-400 text-center py-2">無漏填紀錄</div>
-                    </div>
-                </div>
-
-                <!-- 區塊 3：班級排課堂數統計 -->
-                <div class="admin-card-box flex-1 flex flex-col gap-2 min-h-[220px]">
-                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                        <i class="fa-solid fa-chart-column text-[#1E468A]"></i>
-                        <span>堂數統計</span>
-                    </h3>
-
-                    <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex flex-col gap-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <label for="stat-start-date" class="text-xs font-bold text-slate-700">起：</label>
-                            <input type="date" id="stat-start-date" onchange="onStatRangeChange()" class="admin-form-control flex-1 text-xs py-1">
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <label for="stat-end-date" class="text-xs font-bold text-slate-700">訖：</label>
-                            <input type="date" id="stat-end-date" onchange="onStatRangeChange()" class="admin-form-control flex-1 text-xs py-1">
-                        </div>
-                        <div class="flex gap-1.5 pt-0.5">
-                            <button onclick="setQuickStatRange('thisMonth')" class="admin-btn-secondary text-xs flex-1 justify-center py-1">本月</button>
-                            <button onclick="setQuickStatRange('lastMonth')" class="admin-btn-secondary text-xs flex-1 justify-center py-1">上月</button>
-                        </div>
-                    </div>
-
-                    <div id="stat-class-list" class="flex-1 overflow-y-auto flex flex-col gap-1.5 pr-0.5">
-                        <div class="text-xs text-slate-400 text-center py-3">計算中...</div>
+                    <div id="missing-log-list" class="flex-1 overflow-y-auto flex flex-col gap-1.5 pr-0.5">
+                        <div class="text-xs text-slate-400 text-center py-4">無漏填紀錄</div>
                     </div>
                 </div>
 
@@ -506,9 +531,9 @@
                     </div>
                 </div>
 
-                <!-- 精簡操作提示列 -->
+                <!-- 精簡操作提示與圖例列 -->
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs text-slate-500 shrink-0">
-                    <span>點擊格子可勾選排課與檢視聯絡本；支援 Ctrl+C 複製、Ctrl+V 貼上、Delete 清空、Ctrl+Z 復原</span>
+                    <span id="calendar-mode-tip">點選左側班級可啟動「快速排課＋單班高亮」；直接點月曆格子可開啟多選與聯絡本</span>
                     <div class="flex items-center gap-3">
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-200 border border-blue-400 inline-block"></span>已公開</span>
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 border border-dashed border-slate-400 inline-block"></span>未公開</span>
@@ -609,13 +634,14 @@
         let allClasses = [];             // 班級總表清單 [{ key, term, name }]
         let allTerms = [];               // 學期清單
         let schedulesData = [];          // 已載入課表資料
+        let externalStatsData = null;    // 若統計區間跨越未載入月份時暫存的查詢結果
         let loadedMonthKeys = new Set(); // 已載入月份集合 ("yyyy/MM")
         let dirtyMonthsSet = new Set();  // 未儲存異動月份集合 ("yyyy/MM")
         let undoHistoryStack = [];       // 操作復原堆疊
 
         let currentYear, currentMonth;   // 當前檢視年月 (0-indexed)
-        let currentTermFilter = "ALL";   // 當前學期篩選
-        let activeBrushClassKey = null;  // 快速排課筆刷選中的班級 Key
+        let currentTermFilter = "";      // 當前學期篩選（預設空字串，選取後才顯示班級列表）
+        let activeBrushClassKey = null;  // 快速排課筆刷＋單班高亮聚焦選中的班級 Key
         let selectedCell = null;         // 當前選取的格子 { date, slot }
         let copiedCellItems = null;      // 複製的格子課程陣列
         let activeModalCell = null;      // 當前彈窗編輯的格子
@@ -628,7 +654,8 @@
             currentYear = now.getFullYear();
             currentMonth = now.getMonth();
 
-            setQuickStatRange("thisMonth", false);
+            // 預設統計起訖日為當月 1 日至月底
+            syncStatDatesToCurrentMonth(false);
             document.addEventListener("keydown", handleGlobalKeydown);
 
             window.addEventListener("beforeunload", function(e) {
@@ -676,7 +703,7 @@
         }
 
         /**
-         * 初次載入資料
+         * 初次載入資料（學期選單預設留白，待使用者選擇後呈現該學期班級）
          */
         async function loadAdminInitialData() {
             showLoadingMask("正在載入資料...");
@@ -691,22 +718,21 @@
             allClasses = res.data.classes || [];
             allTerms = res.data.terms || [];
             schedulesData = res.data.schedules || [];
+            externalStatsData = null;
             loadedMonthKeys = new Set(res.data.loadedMonths || []);
             dirtyMonthsSet.clear();
             undoHistoryStack = [];
             activeBrushClassKey = null;
+            currentTermFilter = "";
 
+            // 填充學期下拉選單（預設選項為「請選擇學期」）
             const termSelect = document.getElementById("term-filter-select");
-            termSelect.innerHTML = `<option value="ALL">全部學期 (${allClasses.length})</option>`;
+            termSelect.innerHTML = `<option value="">請選擇學期</option>`;
             allTerms.forEach(term => {
                 const count = allClasses.filter(c => c.term === term).length;
-                termSelect.innerHTML += `<option value="${term}">${term} (${count})</option>`;
+                termSelect.innerHTML += `<option value="${term}">${term} (${count}班)</option>`;
             });
-
-            if (allTerms.length > 0) {
-                currentTermFilter = allTerms[0];
-                termSelect.value = currentTermFilter;
-            }
+            termSelect.value = "";
 
             resetPrintClassSelection();
             updateSyncBadge();
@@ -723,7 +749,7 @@
         }
 
         /**
-         * 切換月份（若目標月份尚未載入則自動按需載入）
+         * 切換月份（若目標月份尚未載入則自動按需載入，並依設定決定統計區間是否連動）
          */
         async function changeMonth(delta) {
             currentMonth += delta;
@@ -753,9 +779,18 @@
                 }
             }
 
+            // 若勾選「切換月份時自動更新區間」，同步更新起訖日期並重算堂數
+            if (document.getElementById("chk-sync-stat-month").checked) {
+                syncStatDatesToCurrentMonth(false);
+                externalStatsData = null;
+            }
+
             renderAllViews();
         }
 
+        /**
+         * 學期下拉選單變更處理
+         */
         function onTermFilterChange() {
             currentTermFilter = document.getElementById("term-filter-select").value;
             activeBrushClassKey = null;
@@ -763,72 +798,127 @@
             renderAllViews();
         }
 
-        function getFilteredClasses() {
-            if (currentTermFilter === "ALL") return allClasses;
+        /**
+         * 取得左側列表應顯示的班級（未選學期時回傳空陣列）
+         */
+        function getSelectedTermClasses() {
+            if (!currentTermFilter) return [];
             return allClasses.filter(c => c.term === currentTermFilter);
         }
 
-        function getFilteredClassKeySet() {
-            return new Set(getFilteredClasses().map(c => c.key));
+        /**
+         * 取得右側月曆應過濾的班級 Key 集合（未選學期時顯示全部已排課程，選定學期後僅顯示該學期）
+         */
+        function getCalendarAllowedClassKeySet() {
+            if (!currentTermFilter) {
+                return new Set(allClasses.map(c => c.key));
+            }
+            return new Set(getSelectedTermClasses().map(c => c.key));
         }
 
         function renderAllViews() {
-            renderLeftClassList();
+            renderMergedClassAndStatsList();
             renderAdminCalendar();
             renderMissingContactBookAlerts();
-            renderClassStats();
             renderPrintView();
         }
 
         /**
-         * 渲染左側「班級列表」（支援點擊開啟/關閉快速排課筆刷）
+         * 渲染左側合併式「班級列表＋即時堂數統計」（隱藏學期前綴，點擊啟動快速筆刷＋單班高亮）
          */
-        function renderLeftClassList() {
-            const container = document.getElementById("left-class-list");
+        function renderMergedClassAndStatsList() {
+            const container = document.getElementById("merged-class-stat-list");
             const hintElem = document.getElementById("brush-status-hint");
-            const filtered = getFilteredClasses();
+            const clearBtn = document.getElementById("btn-clear-brush");
+            const termClasses = getSelectedTermClasses();
 
-            if (activeBrushClassKey) {
-                hintElem.innerHTML = `快速排課中：<strong>${escapeHtml(activeBrushClassKey)}</strong>（再點一次取消）`;
-            } else {
-                hintElem.innerText = "點選下方班級可直接點格子快速排課";
-            }
-
-            if (filtered.length === 0) {
-                container.innerHTML = `<div class="text-xs text-slate-400 text-center py-3">無班級資料</div>`;
+            // 更新筆刷操作提示列狀態
+            if (!currentTermFilter) {
+                hintElem.innerText = "請先選擇上方學期";
+                clearBtn.style.display = "none";
+                container.innerHTML = `<div class="text-xs text-slate-400 text-center py-8">請先從上方下拉選單選擇學期</div>`;
                 return;
             }
 
-            container.innerHTML = filtered.map(cls => {
+            if (activeBrushClassKey) {
+                const activeObj = termClasses.find(c => c.key === activeBrushClassKey);
+                const shortTitle = activeObj ? activeObj.name : activeBrushClassKey;
+                hintElem.innerHTML = `快速排課＋聚焦：<strong>${escapeHtml(shortTitle)}</strong>`;
+                clearBtn.style.display = "inline-block";
+            } else {
+                hintElem.innerText = "點擊班級可啟動「快速排課＋單班高亮」";
+                clearBtn.style.display = "none";
+            }
+
+            if (termClasses.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-400 text-center py-6">此學期尚無班級資料</div>`;
+                return;
+            }
+
+            // 計算指定起訖區間內各班的總堂數與公開堂數
+            const startSlash = (document.getElementById("stat-start-date").value || "").replace(/-/g, "/");
+            const endSlash = (document.getElementById("stat-end-date").value || "").replace(/-/g, "/");
+            const dataSource = externalStatsData || schedulesData;
+
+            const countMap = new Map();
+            dataSource.forEach(item => {
+                if (startSlash && endSlash && item.date >= startSlash && item.date <= endSlash) {
+                    const stat = countMap.get(item.classKey) || { total: 0, publicCount: 0 };
+                    stat.total += 1;
+                    if (item.isPublic) stat.publicCount += 1;
+                    countMap.set(item.classKey, stat);
+                }
+            });
+
+            // 渲染每一列：左側顯示無學期前綴的班系名稱，右側即時顯示「X堂 公開Y堂」
+            container.innerHTML = termClasses.map(cls => {
                 const isActive = activeBrushClassKey === cls.key;
+                const stat = countMap.get(cls.key) || { total: 0, publicCount: 0 };
+                const badgeClass = isActive
+                    ? "bg-white/20 text-white"
+                    : "bg-blue-50 text-[#1E468A] border border-blue-200";
+
                 return `
-                <div onclick="toggleBrushClass('${escapeHtml(cls.key)}')"
-                    class="brush-class-item ${isActive ? "brush-active" : ""}">
-                    <span class="truncate">${escapeHtml(cls.key)}</span>
-                    <span class="text-[11px] opacity-80 shrink-0 ml-1">
-                        ${isActive ? '<i class="fa-solid fa-paintbrush"></i> 筆刷中' : '<i class="fa-solid fa-plus"></i>'}
+                <div onclick="toggleBrushAndFocus('${escapeHtml(cls.key)}')"
+                    class="merged-class-row ${isActive ? "brush-active" : ""}"
+                    title="${escapeHtml(cls.key)}（點擊切換快速排課與月曆高亮）">
+                    <span class="font-bold truncate">${escapeHtml(cls.name)}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded shrink-0 ${badgeClass}">
+                        ${stat.total}堂 公開${stat.publicCount}堂
                     </span>
                 </div>`;
             }).join("");
         }
 
-        function toggleBrushClass(classKey) {
+        /**
+         * 切換「快速排課筆刷」與「右側月曆單班高亮聚焦」二合一模式
+         */
+        function toggleBrushAndFocus(classKey) {
             if (activeBrushClassKey === classKey) {
                 activeBrushClassKey = null;
-                showMiniToast("已結束快速排課模式");
+                showMiniToast("已結束快速排課與單班聚焦");
             } else {
                 activeBrushClassKey = classKey;
-                showMiniToast(`快速排課：請直接點擊月曆格子加入或移除【${classKey}】`);
+                const clsObj = allClasses.find(c => c.key === classKey);
+                const label = clsObj ? clsObj.name : classKey;
+                showMiniToast(`已鎖定【${label}】：月曆已高亮顯示，點格子可直接增減課程`);
             }
-            renderLeftClassList();
+            renderMergedClassAndStatsList();
+            renderAdminCalendar();
+        }
+
+        function clearBrushMode() {
+            activeBrushClassKey = null;
+            renderMergedClassAndStatsList();
+            renderAdminCalendar();
         }
 
         /**
-         * 渲染右側月曆矩陣（時段：早上 / 下午 / 晚上）
+         * 渲染右側月曆矩陣（時段：早上 / 下午 / 晚上，支援單班高亮聚焦樣式）
          */
         function renderAdminCalendar() {
             const container = document.getElementById("admin-calendar-container");
-            const allowedKeys = getFilteredClassKeySet();
+            const allowedKeys = getCalendarAllowedClassKeySet();
             const todayStr = formatSlashDate(new Date());
 
             const firstDay = new Date(currentYear, currentMonth, 1);
@@ -855,7 +945,7 @@
                     iterDate.setDate(iterDate.getDate() + 1);
                 }
 
-                // 週日期列
+                // 週日期標題列
                 html += `<tr class="week-divider-row"><td class="date-header-cell">日期</td>`;
                 weekDays.forEach(d => {
                     const inMonth = d.getMonth() === currentMonth;
@@ -887,17 +977,30 @@
                         );
 
                         const pillsHtml = cellItems.map(item => {
-                            const pillClass = item.isPublic ? "course-pill-public" : "course-pill-private";
+                            // 若有選定學期，月曆標籤亦可顯示精簡班名，未選學期則顯示完整 Key
+                            const clsObj = allClasses.find(c => c.key === item.classKey);
+                            const displayLabel = (currentTermFilter && clsObj) ? clsObj.name : item.classKey;
+
+                            // 單班高亮聚焦樣式判斷
+                            let pillClass = item.isPublic ? "course-pill-public" : "course-pill-private";
+                            if (activeBrushClassKey) {
+                                if (item.classKey === activeBrushClassKey) {
+                                    pillClass = "course-pill-focused";
+                                } else {
+                                    pillClass += " course-pill-dimmed";
+                                }
+                            }
+
                             const publicIcon = item.isPublic
                                 ? ""
-                                : `<i class="fa-solid fa-eye-slash text-slate-400" title="未公開"></i>`;
+                                : `<i class="fa-solid fa-eye-slash opacity-75" title="未公開"></i>`;
 
                             const isMissingLog = item.isPublic && dateStr <= todayStr && !item.hasContactBook;
                             const statusIcon = isMissingLog
-                                ? `<i class="fa-solid fa-circle-exclamation text-red-600" title="未填聯絡本"></i>`
-                                : (item.hasContactBook ? `<i class="fa-solid fa-check text-emerald-600" title="已填聯絡本"></i>` : "");
+                                ? `<i class="fa-solid fa-circle-exclamation ${activeBrushClassKey === item.classKey ? "text-amber-300" : "text-red-600"}" title="未填聯絡本"></i>`
+                                : (item.hasContactBook ? `<i class="fa-solid fa-check ${activeBrushClassKey === item.classKey ? "text-emerald-300" : "text-emerald-600"}" title="已填聯絡本"></i>` : "");
 
-                            return `<span class="${pillClass}">${publicIcon}<span>${escapeHtml(item.classKey)}</span>${statusIcon}</span>`;
+                            return `<span class="${pillClass}">${publicIcon}<span>${escapeHtml(displayLabel)}</span>${statusIcon}</span>`;
                         }).join("");
 
                         html += `<td class="${isSelected ? "cell-selected" : ""}" onclick="onCalendarCellClick('${dateStr}', '${slot}')">
@@ -915,7 +1018,9 @@
         }
 
         /**
-         * 點擊月曆格子：若有啟動快速筆刷則直接切換該班級，否則開啟排課彈窗
+         * 點擊月曆格子：
+         * - 若處於「快速筆刷＋單班聚焦」狀態：直接排入或移除該班，並即時跳動左側堂數
+         * - 若未啟動筆刷：開啟多選排課與聯絡本檢視彈窗
          */
         function onCalendarCellClick(dateStr, slot) {
             selectedCell = { date: dateStr, slot: slot };
@@ -933,7 +1038,6 @@
                         return;
                     }
                     schedulesData.splice(existIdx, 1);
-                    showMiniToast(`已移除 ${dateStr} ${slot}【${activeBrushClassKey}】`);
                 } else {
                     schedulesData.push({
                         date: dateStr,
@@ -946,7 +1050,23 @@
                         hasContactBook: false,
                         isPublic: true
                     });
-                    showMiniToast(`已排入 ${dateStr} ${slot}【${activeBrushClassKey}】`);
+                }
+
+                // 若目前處於自訂跨月查詢狀態，同步更新 externalStatsData 讓堂數即時跳動
+                if (externalStatsData) {
+                    const extIdx = externalStatsData.findIndex(s =>
+                        s.date === dateStr && s.slot === slot && s.classKey === activeBrushClassKey
+                    );
+                    if (extIdx >= 0) {
+                        externalStatsData.splice(extIdx, 1);
+                    } else {
+                        externalStatsData.push({
+                            date: dateStr,
+                            slot: slot,
+                            classKey: activeBrushClassKey,
+                            isPublic: true
+                        });
+                    }
                 }
 
                 markMonthDirty(dateStr.substring(0, 7));
@@ -966,10 +1086,10 @@
             document.getElementById("modal-slot-title").innerText = `${dateStr} 【${slot}】排課與聯絡本`;
 
             const listContainer = document.getElementById("modal-class-list");
-            const filteredClasses = getFilteredClasses();
+            const targetClasses = currentTermFilter ? getSelectedTermClasses() : allClasses;
 
-            if (filteredClasses.length === 0) {
-                listContainer.innerHTML = `<div class="text-xs text-slate-500 text-center py-6">目前篩選範圍無班級資料</div>`;
+            if (targetClasses.length === 0) {
+                listContainer.innerHTML = `<div class="text-xs text-slate-500 text-center py-6">請先選擇學期或確認班級總表資料</div>`;
                 document.getElementById("slot-edit-modal").style.display = "flex";
                 return;
             }
@@ -982,11 +1102,12 @@
             });
 
             let html = "";
-            filteredClasses.forEach((cls, idx) => {
+            targetClasses.forEach((cls, idx) => {
                 const existing = existingMap.get(cls.key);
                 const isChecked = Boolean(existing);
                 const isPublic = existing ? existing.isPublic : true;
                 const hasLog = existing && existing.hasContactBook;
+                const showName = currentTermFilter ? cls.name : cls.key;
 
                 html += `
                 <div class="border border-slate-200 rounded-lg p-3 ${isChecked ? "bg-blue-50/50 border-blue-300" : "bg-white"}">
@@ -994,7 +1115,7 @@
                         <label class="flex items-center gap-2.5 cursor-pointer flex-1">
                             <input type="checkbox" id="modal-chk-${idx}" ${isChecked ? "checked" : ""}
                                 onchange="toggleModalRowStyle(${idx})" class="w-4 h-4 accent-[#1E468A] cursor-pointer">
-                            <span class="text-sm font-bold text-slate-800">${escapeHtml(cls.key)}</span>
+                            <span class="text-sm font-bold text-slate-800">${escapeHtml(showName)}</span>
                         </label>
 
                         <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer px-2 py-1 rounded bg-white border border-slate-200">
@@ -1040,8 +1161,8 @@
             pushUndoSnapshot();
 
             const { date, slot } = activeModalCell;
-            const filteredClasses = getFilteredClasses();
-            const allowedKeys = getFilteredClassKeySet();
+            const targetClasses = currentTermFilter ? getSelectedTermClasses() : allClasses;
+            const allowedKeys = new Set(targetClasses.map(c => c.key));
 
             const oldSameCellMap = new Map();
             schedulesData.forEach(s => {
@@ -1052,7 +1173,7 @@
 
             schedulesData = schedulesData.filter(s => !(s.date === date && s.slot === slot && allowedKeys.has(s.classKey)));
 
-            filteredClasses.forEach((cls, idx) => {
+            targetClasses.forEach((cls, idx) => {
                 const chk = document.getElementById(`modal-chk-${idx}`);
                 const pub = document.getElementById(`modal-pub-${idx}`);
                 if (chk && chk.checked) {
@@ -1071,6 +1192,7 @@
                 }
             });
 
+            externalStatsData = null;
             markMonthDirty(date.substring(0, 7));
             closeSlotModal();
             renderAllViews();
@@ -1078,7 +1200,7 @@
 
         function batchSetMonthPublic(isPublic) {
             const monthPrefix = getMonthKey(currentYear, currentMonth);
-            const allowedKeys = getFilteredClassKeySet();
+            const allowedKeys = getCalendarAllowedClassKeySet();
             let changedCount = 0;
 
             pushUndoSnapshot();
@@ -1092,6 +1214,7 @@
             });
 
             if (changedCount > 0) {
+                externalStatsData = null;
                 markMonthDirty(monthPrefix);
                 renderAllViews();
                 showMiniToast(`已將本月 ${changedCount} 堂課設為「${isPublic ? "公開" : "隱藏"}」`);
@@ -1129,6 +1252,7 @@
 
             schedulesData = schedulesData.filter(s => !dirtyMonthsArr.includes(s.date.substring(0, 7)));
             schedulesData = schedulesData.concat(res.data.refreshedSchedules || []);
+            externalStatsData = null;
 
             dirtyMonthsSet.clear();
             updateSyncBadge();
@@ -1149,7 +1273,7 @@
             const listElem = document.getElementById("missing-log-list");
             const countBadge = document.getElementById("missing-log-count");
             const todayStr = formatSlashDate(new Date());
-            const allowedKeys = getFilteredClassKeySet();
+            const allowedKeys = getCalendarAllowedClassKeySet();
 
             const missingItems = schedulesData
                 .filter(s => allowedKeys.has(s.classKey) && s.isPublic && s.date <= todayStr && !s.hasContactBook)
@@ -1158,42 +1282,56 @@
             countBadge.innerText = `${missingItems.length} 堂`;
 
             if (missingItems.length === 0) {
-                listElem.innerHTML = `<div class="text-xs text-slate-400 text-center py-2">無漏填紀錄</div>`;
+                listElem.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">無漏填紀錄</div>`;
                 return;
             }
 
-            listElem.innerHTML = missingItems.map(item => `
+            listElem.innerHTML = missingItems.map(item => {
+                const clsObj = allClasses.find(c => c.key === item.classKey);
+                const showName = (currentTermFilter && clsObj) ? clsObj.name : item.classKey;
+                return `
                 <div onclick="openSlotEditModal('${item.date}', '${item.slot}')"
                     class="p-2 rounded-lg bg-red-50/70 border border-red-200 hover:bg-red-100/70 cursor-pointer transition flex items-center justify-between gap-2">
                     <div class="truncate">
                         <div class="text-[11px] font-bold text-red-800">${item.date} (${item.slot})</div>
-                        <div class="text-xs text-slate-700 font-medium truncate">${escapeHtml(item.classKey)}</div>
+                        <div class="text-xs text-slate-700 font-medium truncate">${escapeHtml(showName)}</div>
                     </div>
                     <span class="text-[11px] font-bold text-red-600 shrink-0">未填</span>
-                </div>
-            `).join("");
+                </div>`;
+            }).join("");
         }
 
-        /**
-         * 統計區間與計算
-         */
-        function setQuickStatRange(type, triggerFetch = true) {
-            const now = new Date();
-            let start, end;
-            if (type === "thisMonth") {
-                start = new Date(now.getFullYear(), now.getMonth(), 1);
-                end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-            } else {
-                start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-                end = new Date(now.getFullYear(), now.getMonth(), 0);
-            }
+        // ==================== 區間統計日期控制（連動月份 vs 固定區間） ====================
+        function syncStatDatesToCurrentMonth(triggerRender = true) {
+            const start = new Date(currentYear, currentMonth, 1);
+            const end = new Date(currentYear, currentMonth + 1, 0);
             document.getElementById("stat-start-date").value = formatInputDate(start);
             document.getElementById("stat-end-date").value = formatInputDate(end);
-
-            if (triggerFetch) onStatRangeChange();
+            if (triggerRender) renderMergedClassAndStatsList();
         }
 
-        async function onStatRangeChange() {
+        function onSyncStatModeToggle() {
+            const isSync = document.getElementById("chk-sync-stat-month").checked;
+            const tag = document.getElementById("stat-mode-tag");
+            if (isSync) {
+                tag.innerText = "連動月份";
+                tag.className = "text-[10px] font-bold text-[#1E468A] bg-blue-100 px-1.5 py-0.5 rounded";
+                externalStatsData = null;
+                syncStatDatesToCurrentMonth(true);
+            } else {
+                tag.innerText = "固定區間";
+                tag.className = "text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded";
+            }
+        }
+
+        async function onManualStatDateChange() {
+            // 手動修改日期時，自動切換為「固定區間」模式，避免翻頁被覆蓋
+            const chk = document.getElementById("chk-sync-stat-month");
+            if (chk.checked) {
+                chk.checked = false;
+                onSyncStatModeToggle();
+            }
+
             const startVal = document.getElementById("stat-start-date").value;
             const endVal = document.getElementById("stat-end-date").value;
             if (!startVal || !endVal) return;
@@ -1204,58 +1342,20 @@
             const endMonthKey = endSlash.substring(0, 7);
 
             if (!loadedMonthKeys.has(startMonthKey) || !loadedMonthKeys.has(endMonthKey)) {
-                showLoadingMask("正在查詢統計資料...");
+                showLoadingMask("正在查詢區間堂數...");
                 const res = await callGasApi("fetchAdminStatsRange", {
                     startDate: startSlash,
                     endDate: endSlash
                 });
                 hideLoadingMask();
                 if (res && res.data) {
-                    renderClassStatsWithSource(res.data.schedules || [], startSlash, endSlash);
+                    externalStatsData = res.data.schedules || [];
                 }
             } else {
-                renderClassStats();
-            }
-        }
-
-        function renderClassStats() {
-            const startVal = document.getElementById("stat-start-date").value;
-            const endVal = document.getElementById("stat-end-date").value;
-            if (!startVal || !endVal) return;
-            renderClassStatsWithSource(schedulesData, startVal.replace(/-/g, "/"), endVal.replace(/-/g, "/"));
-        }
-
-        function renderClassStatsWithSource(sourceList, startSlash, endSlash) {
-            const container = document.getElementById("stat-class-list");
-            const allowedKeys = getFilteredClassKeySet();
-            const statsMap = new Map();
-
-            sourceList.forEach(item => {
-                if (item.date >= startSlash && item.date <= endSlash && allowedKeys.has(item.classKey)) {
-                    const curr = statsMap.get(item.classKey) || { total: 0, publicCount: 0 };
-                    curr.total += 1;
-                    if (item.isPublic) curr.publicCount += 1;
-                    statsMap.set(item.classKey, curr);
-                }
-            });
-
-            if (statsMap.size === 0) {
-                container.innerHTML = `<div class="text-xs text-slate-400 text-center py-3">區間內無排課紀錄</div>`;
-                return;
+                externalStatsData = null;
             }
 
-            let html = "";
-            statsMap.forEach((val, classKey) => {
-                html += `
-                <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(classKey)}</span>
-                    <div class="text-right shrink-0">
-                        <span class="text-xs font-bold text-[#1E468A] bg-blue-100 px-2 py-0.5 rounded">${val.total} 堂</span>
-                        <span class="text-[10px] text-slate-500 ml-1">(公開 ${val.publicCount})</span>
-                    </div>
-                </div>`;
-            });
-            container.innerHTML = html;
+            renderMergedClassAndStatsList();
         }
 
         // ==================== 列印 PDF 視圖邏輯 ====================
@@ -1280,7 +1380,8 @@
         }
 
         function resetPrintClassSelection() {
-            printSelectedClasses = new Set(getFilteredClasses().map(c => c.key));
+            const target = currentTermFilter ? getSelectedTermClasses() : allClasses;
+            printSelectedClasses = new Set(target.map(c => c.key));
         }
 
         function toggleAllPrintClasses(checked) {
@@ -1302,9 +1403,9 @@
 
         function renderPrintView() {
             const box = document.getElementById("print-class-checkboxes");
-            const filtered = getFilteredClasses();
+            const target = currentTermFilter ? getSelectedTermClasses() : allClasses;
 
-            box.innerHTML = filtered.map(c => `
+            box.innerHTML = target.map(c => `
                 <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
                     <input type="checkbox" ${printSelectedClasses.has(c.key) ? "checked" : ""}
                         onchange="toggleSinglePrintClass('${escapeHtml(c.key)}', this.checked)" class="accent-[#1E468A]">
@@ -1393,7 +1494,7 @@
             if (e.key === "Escape") {
                 selectedCell = null;
                 activeBrushClassKey = null;
-                renderLeftClassList();
+                renderMergedClassAndStatsList();
                 renderAdminCalendar();
                 return;
             }
@@ -1407,6 +1508,7 @@
                 const snap = undoHistoryStack.pop();
                 schedulesData = snap.schedules;
                 dirtyMonthsSet = new Set(snap.dirtyMonths);
+                externalStatsData = null;
                 updateSyncBadge();
                 renderAllViews();
                 showMiniToast("已復原上一步");
@@ -1415,12 +1517,13 @@
 
             if (!selectedCell) return;
             const { date, slot } = selectedCell;
-            const allowedKeys = getFilteredClassKeySet();
+            const allowedKeys = getCalendarAllowedClassKeySet();
 
             if (e.key === "Delete" || e.key === "Backspace") {
                 e.preventDefault();
                 pushUndoSnapshot();
                 schedulesData = schedulesData.filter(s => !(s.date === date && s.slot === slot && allowedKeys.has(s.classKey)));
+                externalStatsData = null;
                 markMonthDirty(date.substring(0, 7));
                 renderAllViews();
                 showMiniToast("已清空選取時段");
@@ -1452,6 +1555,7 @@
                         isPublic: item.isPublic
                     });
                 });
+                externalStatsData = null;
                 markMonthDirty(date.substring(0, 7));
                 renderAllViews();
                 showMiniToast("已貼上課程");
