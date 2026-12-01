@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>承智教育 | 課程行事曆與聯絡本查詢</title>
+    <title>承智教育 | 課程行事曆與聯絡本</title>
 
-    <!-- 1. Google Fonts Noto Sans TC -->
+    <!-- 1. Google Fonts Noto Sans TC（防跨作業系統亂碼） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,34 +22,35 @@
             box-sizing: border-box;
         }
 
+        /* 鎖定一頁式視窗高度，由月曆容器內部捲動 */
         body {
             font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #F1F5F9;
             color: #1E293B;
             margin: 0;
             padding: 0;
-            min-height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
 
         /* 頂部深藍導覽列 (64px) */
         .parent-header-bar {
             height: 64px;
+            flex-shrink: 0;
             background-color: #1E468A;
             color: #FFFFFF;
             padding: 0 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            position: sticky;
-            top: 0;
             z-index: 1000;
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
         }
 
         .parent-header-title {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 600;
             color: #FFFFFF;
             display: flex;
@@ -74,33 +75,16 @@
             background-color: #FFFFFF;
             border: 1px solid #E2E8F0;
             border-radius: 10px;
-            padding: 20px;
+            padding: 16px;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-        }
-
-        .parent-select-box {
-            font-size: 14px;
-            font-weight: 600;
-            color: #1E293B;
-            background-color: #FFFFFF;
-            border: 1px solid #CBD5E1;
-            border-radius: 8px;
-            padding: 8px 12px;
-            outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .parent-select-box:focus {
-            border-color: #1E468A;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
         }
 
         .parent-btn-primary {
             background-color: #1E468A;
             color: #FFFFFF;
             border: none;
-            border-radius: 8px;
-            padding: 8px 16px;
+            border-radius: 6px;
+            padding: 6px 14px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
@@ -112,7 +96,7 @@
 
         .parent-btn-primary:hover {
             background-color: #1E3A8A;
-            transform: translateY(-2px);
+            transform: translateY(-1px);
             box-shadow: 0 4px 6px rgba(30, 70, 138, 0.2);
         }
 
@@ -120,8 +104,8 @@
             background-color: #FFFFFF;
             color: #1E293B;
             border: 1px solid #CBD5E1;
-            border-radius: 8px;
-            padding: 7px 12px;
+            border-radius: 6px;
+            padding: 5px 12px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
@@ -134,13 +118,12 @@
         .parent-btn-secondary:hover {
             background-color: #F8FAFC;
             border-color: #94A3B8;
-            transform: translateY(-1px);
         }
 
-        /* 家長月曆表格 */
+        /* 家長端滿版月曆表格 */
         .parent-calendar-table {
             width: 100%;
-            min-width: 680px;
+            min-width: 760px;
             border-collapse: collapse;
             table-layout: fixed;
             border: 1px solid #CBD5E1;
@@ -154,13 +137,16 @@
             text-align: center;
             padding: 8px 4px;
             border: 1px solid #CBD5E1;
+            position: sticky;
+            top: 0;
+            z-index: 10;
         }
 
         .parent-calendar-table td {
             border: 1px solid #E2E8F0;
             vertical-align: top;
             padding: 6px;
-            height: 86px;
+            height: 96px;
             background-color: #FFFFFF;
         }
 
@@ -172,13 +158,13 @@
             font-size: 13px;
             font-weight: 700;
             color: #475569;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
-        /* 課程卡片按鈕（點擊可檢視聯絡本） */
+        /* 已更新聯絡本的課程標籤（綠底可點擊檢視） */
         .lesson-badge-ready {
             display: block;
             width: 100%;
@@ -186,12 +172,14 @@
             background-color: #ECFDF5;
             color: #047857;
             border: 1px solid #6EE7B7;
-            border-radius: 6px;
-            padding: 5px 8px;
-            font-size: 12px;
+            border-radius: 5px;
+            padding: 4px 7px;
+            font-size: 11px;
             font-weight: 700;
             margin-bottom: 4px;
             cursor: pointer;
+            line-height: 1.3;
+            word-break: break-all;
             transition: all 0.15s ease;
         }
 
@@ -200,6 +188,7 @@
             transform: translateY(-1px);
         }
 
+        /* 預計上課時段標籤（藍底） */
         .lesson-badge-planned {
             display: block;
             width: 100%;
@@ -207,12 +196,14 @@
             background-color: #EFF6FF;
             color: #1E468A;
             border: 1px solid #BFDBFE;
-            border-radius: 6px;
-            padding: 5px 8px;
-            font-size: 12px;
+            border-radius: 5px;
+            padding: 4px 7px;
+            font-size: 11px;
             font-weight: 600;
             margin-bottom: 4px;
             cursor: pointer;
+            line-height: 1.3;
+            word-break: break-all;
             transition: all 0.15s ease;
         }
 
@@ -220,24 +211,15 @@
             background-color: #DBEAFE;
         }
 
-        .alert-banner-warning {
-            background-color: #FEF2F2;
-            color: #B91C1C;
-            border: 1px solid #FECACA;
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 14px;
-        }
-
-        /* 列印 PDF 設定 */
+        /* 向量級 A4 列印樣式 */
         @media print {
             @page {
                 size: A4 portrait;
                 margin: 8mm;
             }
             body {
+                height: auto !important;
+                overflow: visible !important;
                 background-color: #FFFFFF !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
@@ -255,7 +237,7 @@
                 width: 100% !important;
             }
             .parent-calendar-table td {
-                height: 62pt !important;
+                height: 68pt !important;
             }
         }
     </style>
@@ -271,75 +253,46 @@
 
         <div class="parent-conn-pill">
             <span id="parent-conn-dot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-            <span id="parent-conn-text">線上查詢中</span>
+            <span id="parent-conn-text">已連線</span>
         </div>
     </header>
 
-    <!-- 主內容區 -->
-    <main class="container max-w-7xl mx-auto px-4 py-6 sm:px-6 flex-1">
+    <!-- 主內容區：接近滿版 (98%) 一頁式純行事曆容器 -->
+    <main class="w-[98%] mx-auto py-3 flex-1 flex flex-col overflow-hidden">
 
-        <!-- 警告訊息框 -->
-        <div id="parent-alert-box" style="display: none;" class="alert-banner-warning no-print"></div>
+        <div class="parent-card-box flex-1 flex flex-col overflow-hidden">
 
-        <!-- 班級選擇與月份控制列 -->
-        <div class="parent-card-box mb-5 no-print">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-
-                <!-- 班級選擇區 -->
-                <div class="flex flex-wrap items-center gap-2.5 flex-1">
-                    <label for="parent-class-select" class="text-sm font-bold text-slate-700 whitespace-nowrap">
-                        <i class="fa-solid fa-graduation-cap text-[#1E468A] mr-1"></i>選擇班級：
-                    </label>
-                    <select id="parent-class-select" onchange="onParentClassChange()" class="parent-select-box min-w-[240px]">
-                        <option value="">正在載入班級清單...</option>
-                    </select>
-
-                    <button onclick="copyClassShareLink()" class="parent-btn-secondary text-xs" title="複製此班級專屬查詢網址，可直接貼給家長">
-                        <i class="fa-solid fa-link text-[#1E468A]"></i>複製本班專屬網址
-                    </button>
-                </div>
-
-                <!-- 月份切換與匯出 PDF -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="changeParentMonth(-1)" class="parent-btn-secondary">
+            <!-- 頂部月份切換與圖例操作列 -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-200 shrink-0">
+                <div class="flex items-center gap-2">
+                    <button onclick="changeParentMonth(-1)" class="parent-btn-secondary no-print">
                         <i class="fa-solid fa-chevron-left"></i>上個月
                     </button>
-                    <span id="parent-month-label" class="text-base font-bold text-slate-800 px-2">2026年 11月</span>
-                    <button onclick="changeParentMonth(1)" class="parent-btn-secondary">
+                    <h2 id="parent-month-label" class="text-lg font-bold text-[#1E468A] px-2">2026年 12月 課程行事曆</h2>
+                    <button onclick="changeParentMonth(1)" class="parent-btn-secondary no-print">
                         下個月<i class="fa-solid fa-chevron-right"></i>
                     </button>
-
-                    <button onclick="window.print()" class="parent-btn-primary ml-1">
-                        <i class="fa-solid fa-file-pdf"></i>匯出月曆 PDF
-                    </button>
                 </div>
 
-            </div>
-        </div>
-
-        <!-- 家長月曆檢視卡片 -->
-        <div class="parent-card-box">
-            <!-- 班級抬頭與圖例說明 -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-200">
-                <div>
-                    <h2 id="parent-calendar-heading" class="text-lg font-bold text-[#1E468A]">請選擇班級檢視課表</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">點擊日曆上的課程色塊，即可檢視當日課程進度、作業與考試通知</p>
-                </div>
-
-                <div class="flex items-center gap-3 text-xs no-print">
+                <div class="flex flex-wrap items-center gap-3 text-xs no-print">
+                    <span class="text-slate-500 hidden sm:inline">點擊日曆上的班級色塊，可檢視當日聯絡本內容</span>
                     <span class="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
-                        <span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span>已更新聯絡本（可點擊檢視）
+                        <span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span>已更新聯絡本
                     </span>
                     <span class="inline-flex items-center gap-1.5 text-[#1E468A] font-semibold">
-                        <span class="w-3 h-3 rounded bg-blue-100 border border-blue-300 inline-block"></span>預計上課時段
+                        <span class="w-3 h-3 rounded bg-blue-100 border border-blue-300 inline-block"></span>預計上課
                     </span>
+                    <button onclick="window.print()" class="parent-btn-primary">
+                        <i class="fa-solid fa-file-pdf"></i>匯出 PDF
+                    </button>
                 </div>
             </div>
 
-            <!-- 響應式月曆表格容器 -->
-            <div id="parent-calendar-container" class="overflow-x-auto">
+            <!-- 滿版月曆表格滾動區 -->
+            <div id="parent-calendar-container" class="flex-1 overflow-auto">
                 <div class="text-sm text-slate-400 text-center py-12">載入中...</div>
             </div>
+
         </div>
 
     </main>
@@ -347,24 +300,20 @@
     <!-- ==================== 聯絡本內容詳情彈窗 Modal ==================== -->
     <div id="contact-detail-modal" style="display: none;" onclick="closeContactModalOnBackdrop(event)" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
-            <!-- 彈窗深藍頂部 -->
-            <div class="px-5 py-4 bg-[#1E468A] text-white flex items-center justify-between">
+            <div class="px-5 py-3.5 bg-[#1E468A] text-white flex items-center justify-between">
                 <div>
-                    <h3 id="detail-modal-title" class="text-base font-bold">2026/11/27 晚上 聯絡本</h3>
-                    <p id="detail-modal-class" class="text-xs text-blue-200 mt-0.5">115上八年級理化私校班</p>
+                    <h3 id="detail-modal-title" class="text-base font-bold">課程通知</h3>
+                    <p id="detail-modal-class" class="text-xs text-blue-200 mt-0.5"></p>
                 </div>
                 <button onclick="closeContactModal()" class="text-white/80 hover:text-white text-lg">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <!-- 聯絡本四欄位內容呈現 -->
-            <div id="detail-modal-body" class="p-5 flex flex-col gap-3 text-sm">
-                <!-- 由 JS 動態填充 -->
-            </div>
+            <div id="detail-modal-body" class="p-5 flex flex-col gap-3 text-sm"></div>
 
             <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-right">
-                <button onclick="closeContactModal()" class="parent-btn-primary">關閉視窗</button>
+                <button onclick="closeContactModal()" class="parent-btn-primary">關閉</button>
             </div>
         </div>
     </div>
@@ -373,33 +322,24 @@
     <div id="parent-loading-mask" style="display: none;" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 flex items-center justify-center">
         <div class="bg-slate-800 text-white px-6 py-4 rounded-xl shadow-lg flex items-center gap-3 text-sm font-semibold">
             <i class="fa-solid fa-spinner fa-spin text-blue-400 text-lg"></i>
-            <span id="parent-loading-text">正在載入課程與聯絡本...</span>
+            <span id="parent-loading-text">載入中...</span>
         </div>
     </div>
 
     <!-- ==================== 家長端業務邏輯 JavaScript ==================== -->
     <script>
-        // 1. GAS Web App 後端 API 網址（請確認與您的最新部署網址一致）
+        // GAS Web App 後端 API 網址
         const GAS_URL = "https://script.google.com/macros/s/AKfycbzGAHgtncmlUEllkPl_CwRzsVcVg1z_d8r17XPXWjU6zLSoKXd6z5XTR9Gz6nC7lZkTvQ/exec";
 
-        // 2. 狀態變數
-        let parentClasses = [];      // 班級清單 [{ key, term, name }]
-        let parentTerms = [];        // 學期清單
-        let monthLessons = [];       // 當前班級當月已公開課程清單
-        let selectedClassKey = "";   // 目前查詢的班級 Key
-        let viewYear, viewMonth;     // 目前檢視年月 (0-indexed)
+        let monthLessons = [];   // 當月所有已公開課程清單
+        let viewYear, viewMonth; // 當前檢視年月 (0-indexed)
 
         window.onload = function() {
             const now = new Date();
             viewYear = now.getFullYear();
             viewMonth = now.getMonth();
             updateParentMonthLabel();
-
-            // 檢查網址是否有帶入 ?cid=班級Key 參數
-            const urlParams = new URLSearchParams(window.location.search);
-            const presetClassId = urlParams.get("cid");
-
-            initParentPortal(presetClassId);
+            loadParentMonthLessons();
         };
 
         /**
@@ -418,79 +358,24 @@
                 const result = await response.json();
 
                 document.getElementById("parent-conn-dot").className = "w-2 h-2 rounded-full bg-emerald-400 inline-block";
-                document.getElementById("parent-conn-text").innerText = "線上查詢中";
+                document.getElementById("parent-conn-text").innerText = "已連線";
 
                 if (result.code === 200 && result.success) {
                     return result;
-                } else if (result.code === 400 || result.code === 404) {
-                    showParentWarning(result.message || "查無資料");
-                    return null;
                 } else {
-                    alert("系統查詢發生異常 (500)：\n" + (result.message || "請稍後再試"));
+                    alert("查詢發生異常：\n" + (result.message || "請稍後再試"));
                     return null;
                 }
             } catch (err) {
                 document.getElementById("parent-conn-dot").className = "w-2 h-2 rounded-full bg-red-500 inline-block";
                 document.getElementById("parent-conn-text").innerText = "連線異常";
-                alert("無法連線至伺服器，請確認網路狀態：\n" + err.message);
+                alert("連線異常，請檢查網路狀態：\n" + err.message);
                 return null;
             }
         }
 
         /**
-         * 初始化家長查詢系統
-         */
-        async function initParentPortal(presetClassId) {
-            showParentLoading("正在載入班級資訊...");
-            const res = await callParentGasApi("getParentInitData", {});
-            hideParentLoading();
-
-            if (!res || !res.data) return;
-
-            parentClasses = res.data.classes || [];
-            parentTerms = res.data.terms || [];
-
-            const selectElem = document.getElementById("parent-class-select");
-            if (parentClasses.length === 0) {
-                selectElem.innerHTML = `<option value="">目前尚無開放查詢的班級</option>`;
-                return;
-            }
-
-            // 依學期分組產生下拉選單
-            let optionsHtml = "";
-            parentTerms.forEach(term => {
-                const groupClasses = parentClasses.filter(c => c.term === term);
-                if (groupClasses.length > 0) {
-                    optionsHtml += `<optgroup label="${escapeHtml(term)} 學期">`;
-                    groupClasses.forEach(c => {
-                        optionsHtml += `<option value="${escapeHtml(c.key)}">${escapeHtml(c.key)}</option>`;
-                    });
-                    optionsHtml += `</optgroup>`;
-                }
-            });
-            selectElem.innerHTML = optionsHtml;
-
-            // 若網址有指定有效班級則自動鎖定，否則預設選第一班
-            if (presetClassId && parentClasses.some(c => c.key === presetClassId)) {
-                selectedClassKey = presetClassId;
-            } else {
-                selectedClassKey = parentClasses[0].key;
-            }
-            selectElem.value = selectedClassKey;
-
-            await loadParentMonthLessons();
-        }
-
-        /**
-         * 切換班級
-         */
-        async function onParentClassChange() {
-            selectedClassKey = document.getElementById("parent-class-select").value;
-            await loadParentMonthLessons();
-        }
-
-        /**
-         * 切換月份
+         * 切換月份並直接載入該月全班級公開課表
          */
         async function changeParentMonth(delta) {
             viewMonth += delta;
@@ -505,20 +390,11 @@
             await loadParentMonthLessons();
         }
 
-        /**
-         * 向後端查詢指定班級當月已公開的課程與聯絡本
-         */
         async function loadParentMonthLessons() {
-            if (!selectedClassKey) return;
-
-            document.getElementById("parent-calendar-heading").innerText =
-                `${selectedClassKey} — ${viewYear}年${String(viewMonth + 1).padStart(2, "0")}月 課程行事曆`;
-
-            showParentLoading("正在讀取課程與聯絡本內容...");
+            showParentLoading("正在載入課程與聯絡本...");
             const res = await callParentGasApi("fetchParentMonthData", {
                 year: viewYear,
-                month: viewMonth,
-                classKey: selectedClassKey
+                month: viewMonth
             });
             hideParentLoading();
 
@@ -528,7 +404,7 @@
         }
 
         /**
-         * 渲染家長端標準月曆
+         * 渲染家長端標準月曆（直接顯示所有公開班級）
          */
         function renderParentCalendar() {
             const container = document.getElementById("parent-calendar-container");
@@ -561,22 +437,20 @@
                         const isToday = dateStr === todayStr;
                         const dayLessons = monthLessons.filter(l => l.date === dateStr);
 
-                        const badgesHtml = dayLessons.map((lesson, idx) => {
+                        const badgesHtml = dayLessons.map(lesson => {
                             const globalIdx = monthLessons.indexOf(lesson);
+                            const labelText = `${lesson.slot}｜${lesson.classKey}`;
+
                             if (lesson.hasContactBook) {
                                 return `<button onclick="openContactDetail(${globalIdx})" class="lesson-badge-ready">
-                                    <div class="flex items-center justify-between">
-                                        <span><i class="fa-solid fa-clock mr-1"></i>${escapeHtml(lesson.slot)}上課</span>
-                                        <i class="fa-solid fa-book-open"></i>
+                                    <div class="flex items-start justify-between gap-1">
+                                        <span>${escapeHtml(labelText)}</span>
+                                        <i class="fa-solid fa-book-open shrink-0 mt-0.5"></i>
                                     </div>
-                                    <div class="text-[11px] font-medium mt-0.5">點擊看聯絡本</div>
                                 </button>`;
                             } else {
                                 return `<button onclick="openContactDetail(${globalIdx})" class="lesson-badge-planned">
-                                    <div class="flex items-center justify-between">
-                                        <span><i class="fa-solid fa-calendar-day mr-1"></i>${escapeHtml(lesson.slot)}上課</span>
-                                    </div>
-                                    <div class="text-[11px] font-normal opacity-80 mt-0.5">預計上課</div>
+                                    <span>${escapeHtml(labelText)}</span>
                                 </button>`;
                             }
                         }).join("");
@@ -617,26 +491,26 @@
                     <div class="p-4 rounded-lg bg-blue-50 border border-blue-200 text-[#1E468A] text-center">
                         <i class="fa-solid fa-calendar-check text-2xl mb-2"></i>
                         <div class="font-bold">本時段排定正常上課</div>
-                        <div class="text-xs text-slate-600 mt-1">老師尚未更新本堂課的聯絡本進度與作業內容。</div>
+                        <div class="text-xs text-slate-600 mt-1">老師尚未更新本堂課的聯絡本內容</div>
                     </div>
                 `;
             } else {
                 bodyElem.innerHTML = `
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div class="text-xs font-bold text-[#1E468A] mb-1"><i class="fa-solid fa-chalkboard mr-1"></i>本週課程進度</div>
-                        <div class="text-slate-800 whitespace-pre-line">${escapeHtml(lesson.progress || "（未填寫）")}</div>
+                        <div class="text-xs font-bold text-[#1E468A] mb-1"><i class="fa-solid fa-chalkboard mr-1"></i>本週進度</div>
+                        <div class="text-slate-800 whitespace-pre-line">${escapeHtml(lesson.progress || "無")}</div>
                     </div>
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div class="text-xs font-bold text-emerald-700 mb-1"><i class="fa-solid fa-pen-to-square mr-1"></i>本週回家作業</div>
-                        <div class="text-slate-800 whitespace-pre-line">${escapeHtml(lesson.homework || "（未填寫）")}</div>
+                        <div class="text-xs font-bold text-emerald-700 mb-1"><i class="fa-solid fa-pen-to-square mr-1"></i>本週作業</div>
+                        <div class="text-slate-800 whitespace-pre-line">${escapeHtml(lesson.homework || "無")}</div>
                     </div>
                     <div class="p-3 rounded-lg bg-amber-50/70 border border-amber-200">
-                        <div class="text-xs font-bold text-amber-800 mb-1"><i class="fa-solid fa-file-pen mr-1"></i>下次小考範圍</div>
-                        <div class="text-slate-800 whitespace-pre-line">${escapeHtml(lesson.nextQuiz || "（無小考）")}</div>
+                        <div class="text-xs font-bold text-amber-800 mb-1"><i class="fa-solid fa-file-pen mr-1"></i>下次考試</div>
+                        <div class="text-slate-800 whitespace-pre-line">${escapeHtml(lesson.nextQuiz || "無")}</div>
                     </div>
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                        <div class="text-xs font-bold text-slate-600 mb-1"><i class="fa-solid fa-bullhorn mr-1"></i>課程備註與公告</div>
-                        <div class="text-slate-800 whitespace-pre-line">${escapeHtml(lesson.note || "（無備註）")}</div>
+                        <div class="text-xs font-bold text-slate-600 mb-1"><i class="fa-solid fa-bullhorn mr-1"></i>課程備註</div>
+                        <div class="text-slate-800 whitespace-pre-line">${escapeHtml(lesson.note || "無")}</div>
                     </div>
                 `;
             }
@@ -652,29 +526,8 @@
             if (e.target.id === "contact-detail-modal") closeContactModal();
         }
 
-        /**
-         * 複製當前班級專屬網址（帶 ?cid= 參數）
-         */
-        function copyClassShareLink() {
-            if (!selectedClassKey) return;
-            const baseUrl = window.location.href.split("?")[0];
-            const shareUrl = `${baseUrl}?cid=${encodeURIComponent(selectedClassKey)}`;
-
-            navigator.clipboard.writeText(shareUrl).then(() => {
-                alert(`已複製【${selectedClassKey}】家長專屬查詢網址：\n\n${shareUrl}\n\n可直接貼至該班 LINE 群組記事本！`);
-            }).catch(() => {
-                prompt("請複製以下專屬查詢網址：", shareUrl);
-            });
-        }
-
         function updateParentMonthLabel() {
-            document.getElementById("parent-month-label").innerText = `${viewYear}年 ${String(viewMonth + 1).padStart(2, "0")}月`;
-        }
-
-        function showParentWarning(msg) {
-            const box = document.getElementById("parent-alert-box");
-            box.innerText = msg;
-            box.style.display = "block";
+            document.getElementById("parent-month-label").innerText = `${viewYear}年 ${String(viewMonth + 1).padStart(2, "0")}月 課程行事曆`;
         }
 
         function showParentLoading(msg) {
