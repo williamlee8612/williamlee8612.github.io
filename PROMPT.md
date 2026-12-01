@@ -2,7 +2,7 @@
 
 ## 核心架構與共用設定
 - **系統架構**：GitHub Pages (前端 HTML) + 單一 GAS Web App (後端 API) + Google Sheets (資料庫)
-- **共用 GAS 網址**：`[請填入 GAS Web App 網址]`（預留設定常數 `const GAS_URL = "";`）
+- **共用 GAS 網址**：`(https://script.google.com/macros/s/AKfycbzGAHgtncmlUEllkPl_CwRzsVcVg1z_d8r17XPXWjU6zLSoKXd6z5XTR9Gz6nC7lZkTvQ/exec)`（預留設定常數 `const GAS_URL = "";`）
 - **註解規範**：全程式碼（HTML/CSS/JS/GS）皆需附帶簡潔繁體中文註解（`//` 或單行 `/* ... */`）
 
 ## 一、 前端視覺與版面規範 (HTML / Tailwind CSS)
