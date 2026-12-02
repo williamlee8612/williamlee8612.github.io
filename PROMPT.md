@@ -1,79 +1,156 @@
-# 承智教育管理系統 - 專案開發規範
+# 承智教育管理系統 - 開發規範 (PROMPT.md)
 
-## 核心架構與共用設定
-- **系統架構**：GitHub Pages (前端 HTML) + 單一 GAS Web App (後端 API) + Google Sheets (資料庫)
-- **共用 GAS 網址**：`(https://script.google.com/macros/s/AKfycbzGAHgtncmlUEllkPl_CwRzsVcVg1z_d8r17XPXWjU6zLSoKXd6z5XTR9Gz6nC7lZkTvQ/exec)`（預留設定常數 `const GAS_URL = "";`）
-- **註解規範**：全程式碼（HTML/CSS/JS/GS）皆需附帶簡潔繁體中文註解（`//` 或單行 `/* ... */`）
-
-## 一、 前端視覺與版面規範 (HTML / Tailwind CSS)
-
-### 1. 配色主題庫（Default：深藍專業風）
-- **深藍專業**：主色 `#1E468A` | 懸停 `#1E3A8A` | Header字 `#BFDBFE` | Focus `#3B82F6`
-- **暖橙活力**：主色 `#EA580C` | 懸停 `#C2410C` | Header字 `#FED7AA` | Focus `#F97316`
-- **翠綠親和**：主色 `#059669` | 懸停 `#047857` | Header字 `#A7F3D0` | Focus `#10B981`
-- **極簡石墨**：主色 `#334155` | 懸停 `#1E293B` | Header字 `#CBD5E1` | Focus `#64748B`
-- **通用材質**：頁面背景 `#F1F5F9` | 卡片純白 `#FFFFFF` + 1px邊框 `#E2E8F0` + 圓角 `rounded-[10px]` + 微陰影 `shadow-sm`
-- **文字階層**：主標/內文 `#1E293B` | 次要中灰 `#64748B` | 警示紅 `#EF4444` | 提醒黃 `#F59E0B`
-
-### 2. 跨平台資源與獨立樣式原則
-- **圖示引入**：FontAwesome 6.5.1 CDN (`https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css`)
-- **字體引入**：Google Fonts Noto Sans TC（防跨 OS 亂碼）
-- **樣式獨立微調**：**禁用 `:root` 全域變數**。各 UI 容器需設獨立 Class，所有的 margin、padding、color、font-size 明確宣告於元件自身的 Class 中
-
-### 3. 全站單頁滿版與全元素自適應結構
-- **視窗鎖定**：`html, body` 固定 `height: 100dvh; overflow: hidden;`（嚴禁整頁出現外部捲軸）
-- **Header Bar (頂部列)**：
-  - 高度與底色：置頂高 64px (`h-16`)、深藍底白字、內邊距 `px-4 sm:px-6`
-  - 左側標題：字級 `text-[24px]`、字重 `font-[600]`，格式為「承智教育 | [子系統名稱]」
-  - 右側區塊：狀態燈號（如：🟢 系統連線中） + 特殊操作按鈕（重整 / 音效開關 / 登出）
-- **Main Content (主內容區)**：
-  - 外框容器：`w-[98%] max-w-[98%] mx-auto`、高度 `calc(100dvh - 64px)`、緊湊內距 `py-3`
-  - 局部捲動：各功能卡片依畫面比例彈性伸縮，僅開放特定資料清單內部（如紀錄列表、表格）上下捲動（`overflow-y-auto`）
-- **全元素字體自適應**：所有標題、卡片內文、表格與數據皆採用 `clamp(最小值, min(vw, vh), 最大值)` 或動態響應級距
-- **Data Table (資料表格)**：隔行變色（奇數列白底 / 偶數列 `#F8FAFC`），外框帶 1px 邊框；無資料時直接顯示純文字提示
-
-## 二、 UX 優先互動、效能與前端資安規範
-
-### 1. 文案與流暢操作體驗
-- **使用者視角文案**：所有標題、按鈕、提示、彈窗皆採使用者易懂的文字，工程術語、技術說明僅出現於程式碼的註解
-- **輸入與編輯**：
-  - Focus 亮主色邊框光暈；表單送出支援 `Enter` 鍵，送出後自動清空並 Focus 輸入框
-  - 行內編輯（Inline Edit）按下 `Enter` 觸發 `element.blur()` 自動確認存檔並顯示輕量提示，不清空輸入框
-- **按鈕防連點與局部刷新**：Hover 微上浮 (`hover:-translate-y-0.5 transition-all shadow-md`)；點擊送出期間鎖定按鈕並顯示 Loading 轉圈防連點；資料更新後僅局部刷新對應 DOM 節點，嚴禁整頁重載
-- **提示訊息**：一般訊息用圓角背景 Alert（成功 `#ECFDF5/#047857`、失敗 `#FEF2F2/#B91C1C`）；重大異常彈出 `alert()`
-- **瀏覽器音效解鎖**：需自動響鈴／播報的系統，Header 右側配置「點擊啟用音效（提醒黃 `#F59E0B`）」按鈕，點擊解鎖瀏覽器限制後切換為「音效已就緒（翠綠 `#10B981`）」
-
-### 2. 隱私與共用設備資安
-- **本機儲存分級管制**：
-  - 純前端工具（無個資、無後端 API）：允許使用 `localStorage` 存設定，讀寫與 `JSON.parse` 需包覆 `try...catch`
-  - 含帳密、學生個資或機密資源之系統：**嚴禁使用 `localStorage` 或 `sessionStorage`**，關閉分頁即清空
-- **機密頁面防護（按需啟用）**：涉及版權或機密資料時，停用文字反白（`user-select: none`）、禁用右鍵（`contextmenu`），並攔截 `F12`、`Ctrl+Shift+I/J/C`、`Ctrl+U/S/P/A`
-
-## 三、 後端極簡模組架構與安全加速 (GAS)
-
-### 1. 兩段式直線架構
-- **總機入口 (`Code.gs`)**：
-  - 資料庫設定：頂端設 `const DB = { 鍵: { id: "Sheet_ID", tab: "分頁" } };`（前端嚴禁出現 ID）
-  - 健康檢查 (`doGet`)：回傳 `{ success: true, code: 200, message: "API 運作正常" }`
-  - 請求分流 (`doPost`)：內建 `LockService.getScriptLock()` 防並發衝突，透過 `actions` 字典物件直接呼叫對應函式
-- **功能模組檔 (`[功能].gs`)**：
-  - 直接依功能直覺命名獨立函式（如 `CheckIn`、`Makeup`）
-  - 產出時需明確標明要貼入 `Code.gs` (`DB` 與 `actions`) 的擴充程式碼
-
-### 2. 個資隔離與極致速度優化
-- **個資最小化回傳**：後端比對篩選後，僅組裝前端畫面真正需要的最小欄位與筆數回傳，嚴禁將整張工作表傳送至前端
-- **精準批次讀寫**：嚴禁在迴圈內單格讀寫；讀取時僅抓取實際有資料的精準欄列範圍（`getRange(2, 1, lastRow - 1, neededCols).getValues()`），寫入使用 `setValues()` 或 `appendRow()`
-- **伺服器端安全快取 (`CacheService`)**：針對高頻讀取的靜態對照表（如學生學號姓名對照），優先透過 GAS 內部 `CacheService.getScriptCache()` 暫存（設定短效期如 600 秒）加速查詢；資料存於 Google 伺服器記憶體中不落地、不外流，兼顧秒級反應與資安隔離（資料有異動時同步清除對應快取鍵值）
-- **統一回應格式**：回傳 `{ success, code, data, message, timestamp }`（時區 `GMT+8 yyyy/MM/dd HH:mm:ss`），全邏輯包覆於 `try...catch...finally`
+## 核心設定
+- **架構**：GitHub Pages (HTML) + 單一 GAS Web App + Google Sheets
+- **GAS 網址**：(`https://script.google.com/macros/s/AKfycbzGAHgtncmlUEllkPl_CwRzsVcVg1z_d8r17XPXWjU6zLSoKXd6z5XTR9Gz6nC7lZkTvQ/exec`)（預留常數 `const GAS_URL = "";`）
+- **註解**：全程式碼（HTML / CSS / JS / GS）附簡潔單行繁體中文註解（`//` 或單行 `/* ... */`），**禁用多行 JSDoc**
 
 ---
 
-## 四、 前後端 API 串接協定（有後端系統適用；純前端工具嚴禁引入）
-- **前端請求（避開 CORS 預檢）**：
-  ```javascript
-  fetch(GAS_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    redirect: "follow",
-    body: JSON.stringify({ action, data })
-  })
+## 一、 視覺配色與獨立樣式 (HTML / Tailwind CSS)
+
+### 1. 資源與樣式獨立（禁用 `:root` 全域變數）
+- **引入**：FontAwesome 6.5.1 CDN (`https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css`)、Google Fonts Noto Sans TC
+- **獨立微調**：每個 UI 容器設獨立 Class（如 `.header-bar`、`.login-card`），所有 `padding`、`margin`、`color`、`font-size`、`border-radius` 直接宣告於自身 Class 內
+- **捲動條美化**：統一細捲動條（寬 `5px`、圓角軌道、滑塊 `#CBD5E1`、Hover `#94A3B8`）
+
+### 2. 四大系統主題配色（預設：深藍專業風）
+- **深藍專業**：主 `#1E468A` | 懸停 `#1E3A8A` | Header淺字 `#BFDBFE` | 淺底 `#EFF6FF` | Focus `#3B82F6`
+- **翠綠親和**：主 `#059669` | 懸停 `#047857` | Header淺字 `#A7F3D0` | 淺底 `#ECFDF5` | Focus `#10B981`
+- **暖橙活力**：主 `#EA580C` | 懸停 `#C2410C` | Header淺字 `#FED7AA` | 淺底 `#FFF7ED` | Focus `#F97316`
+- **極簡石墨**：主 `#334155` | 懸停 `#1E293B` | Header淺字 `#CBD5E1` | 淺底 `#F8FAFC` | Focus `#64748B`
+- **通用材質與文字**：底色 `#F1F5F9` | 卡片 `#FFFFFF` + 1px `#E2E8F0` + `rounded-[10px]` + `shadow-sm` | 主字 `#1E293B` | 次字 `#64748B`
+
+### 3. 四大情境提示色組（Alert / Badge / 燈號）
+- **成功／可觀看／已到班（翠綠）**：底 `#ECFDF5` | 框 `#A7F3D0` | 字 `#047857` | 燈 `#10B981`
+- **警告／待處理／未解鎖（琥珀黃）**：底 `#FFFBEB` | 框 `#FDE68A` | 字 `#B45309` | 燈 `#F59E0B`
+- **錯誤／已過期／異常（珊瑚紅）**：底 `#FEF2F2` | 框 `#FECACA` | 字 `#B91C1C` | 燈 `#EF4444`
+- **資訊／進行中／公告（天藍）**：底 `#EFF6FF` | 框 `#BFDBFE` | 字 `#1D4ED8` | 燈 `#3B82F6`
+
+---
+
+## 二、 統一公版骨架與緊湊滿版佈局
+
+### 1. 單頁滿版與緊湊規格（Compact Density）
+- **視窗鎖定**：`html, body` 設 `height: 100dvh; overflow: hidden; display: flex; flex-direction: column;`（嚴禁外部捲軸）
+- **主工作區**：`w-[99%] max-w-[99%] mx-auto flex-1 min-h-0 py-2 px-1 flex flex-col gap-2.5`
+- **局部捲動**：卡片內距 `p-3`、間距 `gap-2.5`；僅清單或表格內部設 `flex-1 min-h-0 overflow-y-auto`
+- **全元素字級自適應**：所有標題、內文、表格與重點數據皆採 `clamp(最小值, min(vw, vh), 最大值)` 動態縮放
+- **底部版權列**：視窗最底固定高 `24px`、`text-[12px] text-[#64748B]`，顯示 `© 2026 承智教育 承智補習班版權所有`
+
+### 2. 公版 Header Bar（嚴禁更動高度、字級與防擠壓結構，僅替換 `[子系統名稱]` 與右側按鈕）
+
+    <header class="header-bar w-full h-[64px] bg-[#1E468A] text-white px-3 sm:px-5 flex items-center justify-between shadow-md shrink-0">
+      <div class="header-title-group flex items-center gap-2.5 min-w-0 flex-1">
+        <i class="fa-solid fa-graduation-cap text-[22px] text-[#BFDBFE] shrink-0"></i>
+        <h1 class="text-[clamp(18px,2.2vw,24px)] font-[600] tracking-wide truncate">
+          承智教育 <span class="text-[#BFDBFE] mx-1 font-normal">|</span> [子系統名稱]
+        </h1>
+      </div>
+      <div class="header-actions flex items-center gap-2 sm:gap-3 shrink-0">
+        <div id="statusBadge" class="status-badge flex items-center gap-1.5 bg-[#16356B] px-2.5 py-1 rounded-full text-[13px] font-medium text-[#BFDBFE]">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+          <span id="statusText">系統連線中</span>
+        </div>
+        <button type="button" class="header-btn h-[36px] px-2.5 sm:px-3 bg-[#2855A1] hover:bg-[#1E3A8A] text-white text-[13px] rounded-[6px] flex items-center gap-1.5 transition-all">
+          <i class="fa-solid fa-rotate-right text-[13px]"></i>
+          <span class="hidden sm:inline">重新整理</span>
+        </button>
+      </div>
+    </header>
+
+### 3. 公版 Login Modal（需驗證身分之系統統一套用）
+
+    <div id="loginModal" class="login-overlay fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50">
+      <div class="login-card bg-white w-[92%] max-w-[400px] rounded-[12px] p-6 shadow-xl border border-[#E2E8F0]">
+        <div class="login-header flex flex-col items-center text-center mb-5">
+          <div class="w-12 h-12 rounded-full bg-[#EFF6FF] text-[#1E468A] flex items-center justify-center mb-2.5">
+            <i class="fa-solid fa-user-shield text-[22px]"></i>
+          </div>
+          <h2 class="text-[20px] font-bold text-[#1E293B]">承智教育 | [子系統名稱]</h2>
+          <p class="text-[13px] text-[#64748B] mt-1">請輸入驗證資訊以繼續操作</p>
+        </div>
+        <div class="login-form flex flex-col gap-3">
+          <input type="text" id="loginInput1" placeholder="請輸入帳號或學號" class="login-input w-full h-[42px] px-3.5 text-[15px] border border-[#CBD5E1] rounded-[8px] focus:outline-none focus:border-[#1E468A] focus:ring-2 focus:ring-blue-500/20">
+          <button type="button" id="loginSubmitBtn" class="login-btn w-full h-[44px] mt-1 bg-[#1E468A] hover:bg-[#1E3A8A] text-white text-[15px] font-medium rounded-[8px] shadow-md transition-all flex items-center justify-center gap-2">
+            <span>確認登入</span>
+          </button>
+          <div id="loginErrorMsg" class="hidden text-[13px] text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-[6px] px-3 py-2 text-center"></div>
+        </div>
+      </div>
+    </div>
+
+### 4. 元件尺寸尺與表格狀態邏輯
+- **等高標準尺**：輸入框／下拉選單高 `h-[38px]`、`rounded-[6px]`、`text-[14px]`；操作按鈕等高 `h-[38px]`；徽章 `rounded-full px-2 py-0.5 text-[12px] font-medium`
+- **Data Table**：隔行變色（奇數白／偶數 `#F8FAFC`），1px 邊框，儲存格 `py-1.5 px-2.5`；無資料直接顯示純文字
+- **資料列狀態**：
+  - 可用／正常：白底 `hover:bg-[#F8FAFC]` + 翠綠徽章 + 主色操作鈕（高 `h-[32px]`）
+  - 停用／過期：整列 `bg-[#F1F5F9] opacity-65` + 珊瑚紅徽章 + 操作鈕設 `disabled`
+
+---
+
+## 三、 UX 互動與前端資安
+
+### 1. 互動體驗
+- **口語文案**：全介面採日常口語，**嚴禁出現「API、快取、資料庫、後端、暫存」等工程術語**
+- **鍵盤與防連點**：Focus 亮主色光暈；表單按 `Enter` 送出後清空並 Focus 輸入框；行內編輯按 `Enter` 觸發 `blur()` 自動存檔不清空；按鈕 Hover 微上浮 (`hover:-translate-y-0.5 transition-all shadow-md`)，送出中鎖定並顯示 Loading 轉圈，僅局部刷新 DOM
+- **提示與音效**：一般訊息用圓角 Alert，重大異常彈 `alert()`；需響鈴系統於 Header 右側設「點擊啟用音效（`#F59E0B`）」按鈕，點擊解鎖後轉為「音效已就緒（`#10B981`）」
+
+### 2. 隱私與資安
+- **本機儲存分級**：純前端工具（無個資、無 API）可用 `localStorage`（讀寫與 `JSON.parse` 需包 `try...catch`）；含帳密、學生個資或機密資源之系統**嚴禁使用 `localStorage` 或 `sessionStorage`**
+- **機密頁面防護（按需啟用）**：禁用反白（`user-select: none`）、右鍵（`contextmenu`），攔截 `F12`、`Ctrl+Shift+I/J/C`、`Ctrl+U/S/P/A`
+
+---
+
+## 四、 後端極簡模組架構 (GAS)
+
+### 1. 兩段式直線架構與共用資料庫（無 Config 檔、無 API Key）
+- **總機 (`Code.gs`)**：
+  - 資料庫總表（前端嚴禁出現任何 Sheet ID）：
+
+        const DB = {
+          Student_list: {
+            id: "1FDQPC90TWdGoOQwkSvxhXyMQhowOhLAlF9YG5JXeHGw",
+            tab: "學生資料"
+          },
+          Class_list: {
+            id: "1FDQPC90TWdGoOQwkSvxhXyMQhowOhLAlF9YG5JXeHGw",
+            tab: "班級資料"
+          },
+          Makeup: {
+            id: "1tgCEMRHu_c2Ugo6D-Cjq_7ZZLUjE0DsU7RD6cs7YgmM",
+            tab: "補課系統設定"
+          },
+          Checkin_log: {
+            id: "1FDQPC90TWdGoOQwkSvxhXyMQhowOhLAlF9YG5JXeHGw",
+            tab: "打卡紀錄"
+          },
+          Schedule_log: {
+            id: "1FDQPC90TWdGoOQwkSvxhXyMQhowOhLAlF9YG5JXeHGw",
+            tab: "排課與上課日誌"
+          }
+        };
+
+  - `doGet()`：回傳 `{ success: true, code: 200, message: "API 運作正常" }`
+  - `doPost()`：內建 `LockService.getScriptLock()`，透過 `actions` 字典直接呼叫對應函式
+- **功能模組 (`[功能].gs`)**：直接依功能命名獨立函式（如 `CheckIn`、`Makeup`），產出時列出需貼入 `Code.gs`（`actions` 與新增之 `DB`）的擴充程式碼；`actions` 右側僅寫函式名稱（如 `checkIn: CheckIn`），**不加 `()`**，末項不加逗號
+
+### 2. 個資隔離與效能加速
+- **最小化回傳**：後端過濾後僅回傳前端必要欄位與筆數，嚴禁整表輸出
+- **精準批次讀寫**：嚴禁迴圈內單格讀寫；讀取採精準範圍（`getRange(2, 1, lastRow - 1, neededCols).getValues()`），寫入採 `setValues()` 或 `appendRow()`
+- **安全快取 (`CacheService`)**：高頻靜態對照表優先使用 `CacheService.getScriptCache()`（設短效期如 600 秒）加速，資料有異動時同步清除對應快取鍵值
+- **統一格式**：回傳 `{ success, code, data, message, timestamp }`（`GMT+8 yyyy-MM-dd HH:mm:ss`），全邏輯包覆 `try...catch...finally`
+
+---
+
+## 五、 前後端串接協定（有後端系統適用；純前端工具嚴禁引入）
+- **請求規格（避開 CORS 預檢）**：
+
+      fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        redirect: "follow",
+        body: JSON.stringify({ action, data })
+      })
+
+- **狀態分流**：`code === 200` 顯示成功 Alert；`400 / 404` 顯示警告 Alert；`500` 或斷線彈 `alert()` 並更新 Header 狀態燈號
