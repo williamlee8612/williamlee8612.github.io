@@ -66,7 +66,7 @@
       font-weight: 600;
     }
 
-    /* 狀態燈號膠囊 (.status-badge) */
+    /* 系統連線狀態燈號膠囊 (.status-badge) */
     .status-badge {
       background-color: rgba(15, 23, 42, 0.35);
       border: 1px solid rgba(191, 219, 254, 0.35);
@@ -79,6 +79,22 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+    }
+
+    /* 登入學生身份膠囊 (.student-info-badge)：顯示如 140001/李俊翰 */
+    .student-info-badge {
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(191, 219, 254, 0.45);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0;
+      padding: 5px 14px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.3px;
     }
 
     /* 登出按鈕 (.btn-logout) */
@@ -104,7 +120,7 @@
       box-shadow: 0 4px 6px rgba(239, 68, 68, 0.25);
     }
 
-    /* 主內容外框容器 (.main-container)：對齊規範 max-w-7xl 與單頁滿版不滾動 */
+    /* 主內容外框容器 (.main-container)：單頁滿版不溢出視窗 */
     .main-container {
       width: 100%;
       max-width: 1280px;
@@ -125,8 +141,152 @@
       margin: 0;
       padding: 36px 32px;
       width: 100%;
-      max-width: 430px;
+      max-width: 420px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    /* 補課影片清單卡片 (.course-list-card)：純白 #FFFFFF + 1px邊框 #E2E8F0 + 圓角 10px */
+    .course-list-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      margin: 0;
+      padding: 24px 28px;
+      width: 100%;
+      max-width: 960px;
+      max-height: calc(100vh - 104px);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 表格捲動外框 (.table-scroll-wrapper)：保留卡片內部捲動，確保外層不產生捲軸 */
+    .table-scroll-wrapper {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      margin: 16px 0 0 0;
+      padding: 0;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      overflow-y: auto;
+    }
+
+    /* 補課清單資料表格 (.makeup-table)：對齊規範隔行變色與 1px 邊框 */
+    .makeup-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+      padding: 0;
+      text-align: left;
+    }
+
+    .makeup-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background-color: #F1F5F9;
+      color: #1E293B;
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      padding: 13px 16px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    /* 隔行變色：奇數列白底 #FFFFFF、偶數列 #F8FAFC */
+    .makeup-table tbody tr:nth-child(odd) {
+      background-color: #FFFFFF;
+    }
+
+    .makeup-table tbody tr:nth-child(even) {
+      background-color: #F8FAFC;
+    }
+
+    .makeup-table tbody tr:hover {
+      background-color: #EFF6FF;
+    }
+
+    .makeup-table tbody td {
+      font-size: 15px;
+      color: #1E293B;
+      margin: 0;
+      padding: 13px 16px;
+      border-bottom: 1px solid #E2E8F0;
+      vertical-align: middle;
+    }
+
+    .makeup-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* 觀看狀態徽章：可觀看（綠色）與已過期（紅色） */
+    .badge-available {
+      background-color: #ECFDF5;
+      color: #047857;
+      border: 1px solid #A7F3D0;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-expired {
+      background-color: #FEF2F2;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* 表格內「播放」按鈕 (.btn-play-course) */
+    .btn-play-course {
+      background-color: #1E468A;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0;
+      padding: 6px 14px;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-play-course:hover {
+      background-color: #1E3A8A;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(30, 58, 138, 0.22);
+    }
+
+    /* 表格內已過期鎖定按鈕 (.btn-play-disabled) */
+    .btn-play-disabled {
+      background-color: #E2E8F0;
+      color: #64748B;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0;
+      padding: 6px 14px;
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      cursor: not-allowed;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* 播放器卡片容器 (.player-card)：單頁滿版自適應不溢出視窗 */
@@ -222,7 +382,7 @@
       border: 1px solid transparent;
     }
 
-    /* 提示訊息狀態色票（嚴格對齊規範：成功 #ECFDF5/#047857、失敗警告 #FEF2F2/#B91C1C） */
+    /* 提示訊息狀態色票（成功 #ECFDF5/#047857、失敗警告 #FEF2F2/#B91C1C） */
     .alert-success {
       background-color: #ECFDF5;
       color: #047857;
@@ -250,6 +410,28 @@
       justify-content: space-between;
       gap: 12px;
       flex-shrink: 0;
+    }
+
+    /* 返回課程清單按鈕 (.btn-back-list) */
+    .btn-back-list {
+      background-color: #F1F5F9;
+      color: #1E293B;
+      border: 1px solid #CBD5E1;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .btn-back-list:hover {
+      background-color: #E2E8F0;
     }
 
     /* 課程名稱標題 (.video-title-text) */
@@ -397,17 +579,24 @@
       display: none !important;
     }
 
-    /* 行動裝置小螢幕字級微調 */
+    /* 行動裝置小螢幕字級與內距微調 */
     @media (max-width: 640px) {
       .header-bar {
-        padding: 0 16px;
+        padding: 0 14px;
       }
       .header-title,
       .header-subtitle-accent {
-        font-size: 18px;
+        font-size: 17px;
+      }
+      .student-info-badge {
+        font-size: 12px;
+        padding: 4px 10px;
       }
       .main-container {
-        padding: 12px 16px;
+        padding: 12px 14px;
+      }
+      .course-list-card {
+        padding: 16px;
       }
       .video-title-text {
         font-size: 15px;
@@ -425,15 +614,21 @@
       <span>承智教育 <span class="header-subtitle-accent">| 線上補課系統</span></span>
     </div>
 
-    <!-- 右側狀態燈號與功能按鈕區 -->
-    <div class="flex items-center gap-3">
-      <!-- 系統連線狀態燈號 -->
+    <!-- 右側狀態燈號、學生身份標籤與登出按鈕區 -->
+    <div class="flex items-center gap-2.5 sm:gap-3">
+      <!-- 登入前顯示：系統連線狀態燈號 -->
       <div id="system-status-badge" class="status-badge">
         <span id="status-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
         <span id="status-badge-text">系統就緒</span>
       </div>
 
-      <!-- 登出系統按鈕（驗證通過進入播放器後顯示） -->
+      <!-- 登入後顯示：學生學號/姓名標籤（例如 140001/李俊翰） -->
+      <div id="student-badge" class="student-info-badge hidden">
+        <i class="fa-solid fa-user-graduate text-[#BFDBFE]"></i>
+        <span id="student-badge-text"></span>
+      </div>
+
+      <!-- 登入後顯示：登出系統按鈕 -->
       <button id="logout-btn" type="button" onclick="handleLogout()" class="btn-logout hidden">
         <i class="fa-solid fa-right-from-bracket"></i>
         <span>登出系統</span>
@@ -444,37 +639,37 @@
   <!-- ==================== 主內容區域 (Main Content) ==================== -->
   <main class="main-container">
 
-    <!-- 區塊 1：學生補課身份驗證登入卡片 -->
+    <!-- 畫面 1：學生補課身份驗證登入卡片 -->
     <section id="login-card" class="login-card">
       <div class="text-center mb-6">
         <div class="w-14 h-14 bg-[#EFF6FF] text-[#1E468A] rounded-full inline-flex items-center justify-center text-2xl mb-3 border border-[#BFDBFE]">
           <i class="fa-solid fa-user-lock"></i>
         </div>
         <h1 class="text-2xl font-bold text-[#1E293B] m-0">學生身份驗證</h1>
-        <p class="text-sm text-[#64748B] mt-1.5 mb-0">請輸入補課專屬帳號與密碼以開啟課程</p>
+        <p class="text-sm text-[#64748B] mt-1.5 mb-0">請輸入學號與密碼以查詢補課清單</p>
       </div>
 
-      <!-- 登入表單（支援 Enter 直接送出） -->
+      <!-- 登入表單（僅要求輸入「學號」與「密碼」，支援 Enter 直接送出） -->
       <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
         <div>
-          <label class="form-label" for="account-input">補課帳號</label>
+          <label class="form-label" for="student-id-input">學號</label>
           <input
-            id="account-input"
+            id="student-id-input"
             class="custom-input"
             type="text"
-            placeholder="請輸入補課帳號"
+            placeholder="請輸入學號"
             autocomplete="off"
             required
           >
         </div>
 
         <div>
-          <label class="form-label" for="password-input">補課密碼</label>
+          <label class="form-label" for="password-input">密碼</label>
           <input
             id="password-input"
             class="custom-input"
             type="password"
-            placeholder="請輸入補課密碼"
+            placeholder="請輸入密碼"
             autocomplete="off"
             required
           >
@@ -486,27 +681,67 @@
         </button>
       </form>
 
-      <!-- 靜態提示訊息橫幅（預設隱藏，供 code 200 / 400 / 404 顯示） -->
+      <!-- 靜態提示訊息橫幅（供 code 200 / 400 / 404 顯示） -->
       <div id="msg-alert" class="alert-banner hidden" role="alert"></div>
     </section>
 
-    <!-- 區塊 2：線上補課播放器卡片（驗證通過後顯示） -->
+    <!-- 畫面 2：學生個人補課影片清單卡片（驗證通過後顯示） -->
+    <section id="course-list-card" class="course-list-card hidden">
+      <div class="flex items-center justify-between flex-shrink-0">
+        <div>
+          <h2 class="text-xl font-bold text-[#1E293B] m-0 flex items-center gap-2">
+            <i class="fa-solid fa-film text-[#1E468A]"></i>
+            <span>我的補課影片清單</span>
+          </h2>
+          <p class="text-sm text-[#64748B] mt-1 mb-0">請點選可觀看課程右側的「播放」按鈕開始上課</p>
+        </div>
+        <span id="course-count-text" class="text-sm font-semibold text-[#1E468A] bg-[#EFF6FF] px-3 py-1 rounded-full border border-[#BFDBFE]">
+          共 0 部課程
+        </span>
+      </div>
+
+      <!-- 補課資料表格外框 -->
+      <div class="table-scroll-wrapper">
+        <table class="makeup-table">
+          <thead>
+            <tr>
+              <th style="width: 46%;">課程影片名稱</th>
+              <th style="width: 22%;">觀看期限</th>
+              <th style="width: 16%;">觀看狀態</th>
+              <th style="width: 16%; text-align: center;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="course-table-body">
+            <!-- 由 JavaScript 動態渲染該生派課清單 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 畫面 3：線上補課內嵌播放器卡片（點選「播放」後顯示） -->
     <section id="player-card" class="player-card hidden">
 
-      <!-- 頂部資訊列：左側影片標題 + 右側版權警語 -->
+      <!-- 頂部資訊列：返回清單按鈕 + 影片標題 + 版權警語 -->
       <div class="player-info-bar">
-        <h2 id="video-title" class="video-title-text">
-          <i class="fa-solid fa-circle-play text-[#1E468A]"></i>
-          <span class="truncate">課程影片載入中...</span>
-        </h2>
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="backToCourseList()" class="btn-back-list">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>返回清單</span>
+          </button>
 
-        <div class="copyright-tag">
+          <h2 id="video-title" class="video-title-text">
+            <i class="fa-solid fa-circle-play text-[#1E468A]"></i>
+            <span class="truncate">課程影片載入中...</span>
+          </h2>
+        </div>
+
+        <div class="copyright-tag hidden sm:inline-flex">
           <i class="fa-solid fa-triangle-exclamation text-[#EF4444]"></i>
           <span>承智補習班版權所有，禁止翻拍</span>
         </div>
       </div>
 
-      <!-- 16:9 影片嵌入區與 100% 透明防右鍵遮罩（已依需求移除右上角浮水印） -->
+      <!-- 16:9 影片嵌入區與 100% 透明防右鍵遮罩（無右上角浮水印） -->
       <div class="player-wrap" oncontextmenu="return false;">
         <div class="overlay-full-shield" oncontextmenu="return false;"></div>
         <div id="yt-player-container"></div>
@@ -611,17 +846,18 @@
   <!-- ==================== 前端控制腳本 (JavaScript) ==================== -->
   <script>
     /**
-     * GAS Web App 單一總機入口網址（沿用既有部署網址）
+     * GAS Web App 單一總機入口網址
      */
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzGAHgtncmlUEllkPl_CwRzsVcVg1z_d8r17XPXWjU6zLSoKXd6z5XTR9Gz6nC7lZkTvQ/exec";
 
-    // 全域狀態管理變數
+    // 全域記憶體狀態（無痕架構：嚴禁寫入 localStorage 或 sessionStorage）
     let ytPlayerInstance = null; // YouTube 播放器實例
     let isApiReady = false;      // YouTube IFrame API 是否載入完成
     let pendingVideoId = null;   // 若 API 尚未就緒，暫存待播放的影片 ID
     let updateTimer = null;      // 播放進度條更新計時器
-    let isLoggedIn = false;      // 學生是否已通過驗證進入播放器
+    let isPlayingView = false;   // 目前是否處於播放器畫面（供鍵盤快捷鍵判斷）
     let lastVolume = 100;        // 靜音前的音量記憶值
+    let currentCourses = [];     // 暫存當前登入學生的派課清單陣列
 
     /**
      * 1. 更新頂部 Header 狀態燈號與文字
@@ -694,31 +930,31 @@
     }
 
     /**
-     * 4. 處理學生登入驗證表單送出（對齊前後端 API 串接協定）
+     * 4. 處理學生登入驗證表單送出（比對 STUDENT_ROSTER 並取得 Makeup 派課清單）
      * @param {Event} event - 表單 Submit 事件
      */
     async function handleLoginSubmit(event) {
       event.preventDefault();
 
-      const accInput = document.getElementById('account-input');
+      const idInput = document.getElementById('student-id-input');
       const pwdInput = document.getElementById('password-input');
       const submitBtn = document.getElementById('submit-btn');
 
-      const account = accInput.value.trim();
+      const studentId = idInput.value.trim();
       const password = pwdInput.value.trim();
 
-      if (!account || !password) {
-        showAlertMessage('請完整輸入補課帳號與密碼', 'error');
+      if (!studentId || !password) {
+        showAlertMessage('請完整輸入學號與密碼', 'error');
         return;
       }
 
       // 切換按鈕為 Loading 轉圈狀態並鎖定輸入框
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>身份驗證中...</span>';
-      accInput.disabled = true;
+      idInput.disabled = true;
       pwdInput.disabled = true;
 
-      showAlertMessage('正在連線核對補課資料，請稍候...', 'loading');
+      showAlertMessage('正在核對學生資料與補課清單，請稍候...', 'loading');
       updateSystemBadge('系統連線中', 'loading');
 
       try {
@@ -730,7 +966,7 @@
           body: JSON.stringify({
             action: 'verifyMakeupAuth',
             data: {
-              account: account,
+              studentId: studentId,
               password: password
             }
           })
@@ -740,31 +976,25 @@
 
         // 狀態碼分流處理：200 成功、400/404 靜態警告、500 彈出原生 alert()
         if (result.code === 200 && result.success && result.data) {
-          showAlertMessage(result.message || '驗證通過！正在載入課程影片...', 'success');
-          updateSystemBadge('驗證通過', 'success');
-          isLoggedIn = true;
+          showAlertMessage(result.message || '驗證通過！正在載入課程清單...', 'success');
+          currentCourses = result.data.courses || [];
 
-          // 短暫延遲後切換至播放器畫面，直接播放對應影片
           setTimeout(() => {
-            document.getElementById('login-card').classList.add('hidden');
-            document.getElementById('player-card').classList.remove('hidden');
+            // 更新 Header Bar：隱藏系統狀態燈，顯示「140001/李俊翰」標籤與登出按鈕
+            document.getElementById('system-status-badge').classList.add('hidden');
+            document.getElementById('student-badge-text').textContent = result.data.studentTag;
+            document.getElementById('student-badge').classList.remove('hidden');
             document.getElementById('logout-btn').classList.remove('hidden');
 
-            // 設定課程名稱標題
-            document.getElementById('video-title').querySelector('span').textContent = result.data.name;
-
-            // 初始化並播放 YouTube 影片
-            const ytId = result.data.ytId;
-            if (isApiReady) {
-              createYouTubePlayer(ytId);
-            } else {
-              pendingVideoId = ytId;
-            }
-          }, 500);
+            // 渲染該生補課清單表格並切換畫面
+            renderCourseTable(currentCourses);
+            document.getElementById('login-card').classList.add('hidden');
+            document.getElementById('course-list-card').classList.remove('hidden');
+          }, 450);
 
         } else if (result.code === 400 || result.code === 404) {
-          // 帳號密碼錯誤或超過觀看期限 -> 顯示靜態警告 Alert
-          showAlertMessage(result.message || '帳號密碼錯誤或已過期', 'error');
+          // 學號不存在或密碼不符 -> 顯示靜態警告 Alert
+          showAlertMessage(result.message || '學號或密碼錯誤，請重新確認', 'error');
           updateSystemBadge('驗證未通過', 'error');
           resetFormInputs(true);
 
@@ -785,52 +1015,198 @@
     }
 
     /**
-     * 5. 還原登入表單按鈕與輸入框狀態
+     * 5. 渲染個人補課影片清單表格
+     * @param {Array<Object>} courses - 後端回傳的課程陣列 [{ name, ytId, expiryText, isExpired }]
+     */
+    function renderCourseTable(courses) {
+      const tbody = document.getElementById('course-table-body');
+      const countEl = document.getElementById('course-count-text');
+
+      tbody.innerHTML = '';
+      countEl.textContent = `共 ${courses.length} 部課程`;
+
+      // 空資料狀態：直接於表格內顯示純文字提示
+      if (!courses || courses.length === 0) {
+        const emptyRow = document.createElement('tr');
+        const emptyCell = document.createElement('td');
+        emptyCell.colSpan = 4;
+        emptyCell.style.textAlign = 'center';
+        emptyCell.style.padding = '36px 16px';
+        emptyCell.style.color = '#64748B';
+        emptyCell.textContent = '目前尚無指派給您的補課影片紀錄';
+        emptyRow.appendChild(emptyCell);
+        tbody.appendChild(emptyRow);
+        return;
+      }
+
+      // 逐筆建立資料列（可觀看顯示綠色標籤與「播放」按鈕；已過期顯示紅色標籤並鎖定按鈕）
+      courses.forEach((course, index) => {
+        const tr = document.createElement('tr');
+
+        // 欄位 1：課程影片名稱
+        const tdName = document.createElement('td');
+        tdName.className = 'font-semibold text-[#1E293B]';
+        tdName.textContent = course.name;
+
+        // 欄位 2：觀看期限
+        const tdExpiry = document.createElement('td');
+        tdExpiry.className = 'text-[#64748B] font-mono text-sm';
+        tdExpiry.textContent = course.expiryText;
+
+        // 欄位 3：觀看狀態標籤
+        const tdStatus = document.createElement('td');
+        const statusSpan = document.createElement('span');
+        if (course.isExpired) {
+          statusSpan.className = 'badge-expired';
+          statusSpan.innerHTML = '<i class="fa-solid fa-circle-xmark"></i><span>已過期</span>';
+        } else {
+          statusSpan.className = 'badge-available';
+          statusSpan.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>可觀看</span>';
+        }
+        tdStatus.appendChild(statusSpan);
+
+        // 欄位 4：操作按鈕（未過期提供可點擊之「播放」按鈕；已過期則鎖定禁用）
+        const tdAction = document.createElement('td');
+        tdAction.style.textAlign = 'center';
+
+        const actionBtn = document.createElement('button');
+        actionBtn.type = 'button';
+
+        if (course.isExpired) {
+          actionBtn.className = 'btn-play-disabled';
+          actionBtn.disabled = true;
+          actionBtn.innerHTML = '<i class="fa-solid fa-lock"></i><span>已過期</span>';
+        } else {
+          actionBtn.className = 'btn-play-course';
+          actionBtn.innerHTML = '<i class="fa-solid fa-play"></i><span>播放</span>';
+          actionBtn.onclick = () => startPlayCourse(index);
+        }
+
+        tdAction.appendChild(actionBtn);
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdExpiry);
+        tr.appendChild(tdStatus);
+        tr.appendChild(tdAction);
+        tbody.appendChild(tr);
+      });
+    }
+
+    /**
+     * 6. 點選清單中的「播放」按鈕，進入內嵌播放器觀看指定影片
+     * @param {number} courseIndex - currentCourses 陣列索引值
+     */
+    function startPlayCourse(courseIndex) {
+      const targetCourse = currentCourses[courseIndex];
+      if (!targetCourse || targetCourse.isExpired || !targetCourse.ytId) return;
+
+      // 切換介面：隱藏清單卡片，顯示播放器卡片
+      document.getElementById('course-list-card').classList.add('hidden');
+      document.getElementById('player-card').classList.remove('hidden');
+      isPlayingView = true;
+
+      // 更新播放器上方課程標題
+      document.getElementById('video-title').querySelector('span').textContent = targetCourse.name;
+
+      // 重設控制列顯示狀態
+      document.getElementById('seek-bar').value = 0;
+      document.getElementById('current-time').textContent = '00:00';
+      document.getElementById('duration-time').textContent = '00:00';
+      document.getElementById('speed-select').value = '1.0';
+      document.getElementById('quality-select').value = 'auto';
+      updateQualityBadge('auto');
+
+      // 銷毀舊播放器實例（若有）並載入新影片
+      destroyYoutubePlayer();
+
+      if (isApiReady) {
+        createYouTubePlayer(targetCourse.ytId);
+      } else {
+        pendingVideoId = targetCourse.ytId;
+      }
+    }
+
+    /**
+     * 7. 從播放器返回個人補課清單
+     */
+    function backToCourseList() {
+      // 若目前處於全螢幕則先退出
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+
+      destroyYoutubePlayer();
+      isPlayingView = false;
+      pendingVideoId = null;
+
+      document.getElementById('player-card').classList.add('hidden');
+      document.getElementById('course-list-card').classList.remove('hidden');
+    }
+
+    /**
+     * 8. 安全銷毀 YouTube 播放器與計時器
+     */
+    function destroyYoutubePlayer() {
+      if (updateTimer) {
+        clearInterval(updateTimer);
+        updateTimer = null;
+      }
+      if (ytPlayerInstance && ytPlayerInstance.destroy) {
+        ytPlayerInstance.destroy();
+        ytPlayerInstance = null;
+      }
+    }
+
+    /**
+     * 9. 還原登入表單按鈕與輸入框狀態
      * @param {boolean} clearPassword - 是否清空密碼欄並重新 Focus
      */
     function resetFormInputs(clearPassword) {
-      const accInput = document.getElementById('account-input');
+      const idInput = document.getElementById('student-id-input');
       const pwdInput = document.getElementById('password-input');
       const submitBtn = document.getElementById('submit-btn');
 
       submitBtn.disabled = false;
       submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>登入系統</span>';
-      accInput.disabled = false;
+      idInput.disabled = false;
       pwdInput.disabled = false;
 
       if (clearPassword) {
         pwdInput.value = '';
         pwdInput.focus();
       } else {
-        accInput.focus();
+        idInput.focus();
       }
     }
 
     /**
-     * 6. 登出系統並銷毀播放器實例，清空輸入框返回登入頁
+     * 10. 登出系統：清空記憶體暫存資料、銷毀播放器並返回登入頁
      */
     function handleLogout() {
-      if (updateTimer) clearInterval(updateTimer);
-      if (ytPlayerInstance && ytPlayerInstance.destroy) {
-        ytPlayerInstance.destroy();
-        ytPlayerInstance = null;
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen();
       }
 
-      isLoggedIn = false;
+      destroyYoutubePlayer();
+      isPlayingView = false;
       pendingVideoId = null;
+      currentCourses = [];
 
-      // 切換介面顯示
+      // 隱藏清單、播放器、學生標籤與登出鈕，還原登入頁與系統狀態燈
       document.getElementById('player-card').classList.add('hidden');
+      document.getElementById('course-list-card').classList.add('hidden');
+      document.getElementById('student-badge').classList.add('hidden');
       document.getElementById('logout-btn').classList.add('hidden');
+
+      document.getElementById('system-status-badge').classList.remove('hidden');
       document.getElementById('login-card').classList.remove('hidden');
 
-      // 清空表單與提示橫幅，自動 Focus 帳號輸入框
-      document.getElementById('account-input').value = '';
+      // 清空表單與提示橫幅，自動 Focus 學號輸入框
+      document.getElementById('student-id-input').value = '';
       document.getElementById('password-input').value = '';
+      document.getElementById('student-badge-text').textContent = '';
+      document.getElementById('course-table-body').innerHTML = '';
       document.getElementById('msg-alert').className = 'alert-banner hidden';
-      document.getElementById('seek-bar').value = 0;
-      document.getElementById('current-time').textContent = '00:00';
-      document.getElementById('duration-time').textContent = '00:00';
 
       updateSystemBadge('系統就緒', 'success');
       resetFormInputs(false);
@@ -854,7 +1230,7 @@
           'autoplay': 1,        // 自動播放
           'controls': 0,        // 隱藏原生控制列
           'fs': 0,              // 停用原生全螢幕按鈕
-          'rel': 0,             // 結束時不顯示無關推薦影片
+          'rel': 0,             // 片尾僅限同頻道推薦
           'modestbranding': 1,  // 精簡 YT 標誌
           'disablekb': 1,       // 停用原生鍵盤控制（改由自訂快捷鍵接管）
           'iv_load_policy': 3,  // 隱藏影片註解
@@ -1039,7 +1415,7 @@
       if (e.ctrlKey && ['c', 'u', 's', 'p', 'a'].includes(key)) e.preventDefault();
 
       // 進入播放器後支援快捷鍵：空白鍵(播放/暫停)、左右方向鍵(快轉/倒退5秒)、上下方向鍵(音量)
-      if (isLoggedIn && !isInputFocus && ytPlayerInstance) {
+      if (isPlayingView && !isInputFocus && ytPlayerInstance) {
         if (e.code === 'Space') {
           e.preventDefault();
           togglePlayPause();
@@ -1069,9 +1445,9 @@
       }
     });
 
-    // 頁面載入完成自動將游標聚焦於帳號輸入框
+    // 頁面載入完成自動將游標聚焦於學號輸入框
     window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('account-input').focus();
+      document.getElementById('student-id-input').focus();
     });
   </script>
 </body>
