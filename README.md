@@ -21,4 +21,4 @@ https://williamlee8612.github.io/線上補課系統
 備註：串連Appsheet的輔助頁：補課系統設定
 
 https://williamlee8612.github.io/課程行事曆與聯絡本查詢  
-備註：串聯Appsheet的資料頁：
+備註：串聯Appsheet的資料頁：排課與上課日誌
