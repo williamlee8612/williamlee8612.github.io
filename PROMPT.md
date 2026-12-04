@@ -29,14 +29,23 @@
 
 ---
 
-## 二、 統一公版骨架與緊湊滿版佈局
+## 二、 統一公版骨架與雙軌版面規劃
 
-### 1. 單頁滿版與緊湊規格（Compact Density）
-- **視窗鎖定**：`html, body` 設 `height: 100dvh; overflow: hidden; display: flex; flex-direction: column;`（嚴禁外部捲軸）
-- **主工作區**：`w-[99%] max-w-[99%] mx-auto flex-1 min-h-0 py-2 px-1 flex flex-col gap-2.5`
-- **局部捲動**：卡片內距 `p-3`、間距 `gap-2.5`；僅清單或表格內部設 `flex-1 min-h-0 overflow-y-auto`
-- **全元素字級自適應**：所有標題、內文、表格與重點數據皆採 `clamp(最小值, min(vw, vh), 最大值)` 動態縮放
-- **底部版權列**：視窗最底固定高 `24px`、`text-[12px] text-[#64748B]`，顯示 `© 2026 承智教育 承智補習班版權所有`
+### 1. 版面雙軌制（依任務目標指定擇一套用，全元素皆須具備自適應縮放功能）
+- **模式 A｜電腦／平板版（預設：單頁滿版、高資訊密度 Compact Density）**：
+  - **視窗鎖定**：`html, body` 設 `height: 100dvh; overflow: hidden; display: flex; flex-direction: column;`（嚴禁外部捲軸）
+  - **主工作區**：`w-[99%] max-w-[99%] mx-auto flex-1 min-h-0 py-2 px-1 flex flex-col gap-2.5`
+  - **局部捲動與尺寸尺**：卡片內距 `p-3`、間距 `gap-2.5`；僅清單或表格內部設 `flex-1 min-h-0 overflow-y-auto`；輸入框與操作鈕統一等高 `h-[38px]`、`rounded-[6px]`、`text-[14px]`；表格儲存格 `py-1.5 px-2.5`
+  - **字級自適應**：所有標題、內文、表格與重點數據皆採 `clamp(最小值, min(vw, vh), 最大值)` 動態縮放
+- **模式 B｜手機操作版（Mobile-First：禁止左右橫滑、開放垂直上下捲動）**：
+  - **視窗捲動設定**：`html, body` 鎖定 `overflow-x: hidden;`（嚴禁左右橫向滑動），開放 `min-h-[100dvh] overflow-y-auto flex flex-col`（自然垂直上下捲動，防手機虛擬鍵盤彈出遮擋操作區）
+  - **主工作區**：垂直單欄佈局 `w-[96%] max-w-[540px] mx-auto flex-1 py-2.5 flex flex-col gap-3`
+  - **觸控熱區與自適應**：保留全元素流體寬度與 `clamp()` 字級自適應；輸入框與按鈕統一放大為 `h-[44px]` 方便單手點擊，輸入框字級設 `text-[16px]`（防 iOS 自動放大）；資料清單改採垂直卡片呈現，避免寬版橫向表格
+  - **手機互動微調**：關閉滑鼠 Hover 上浮，改採點擊縮放回饋（`active:scale-95`）；一般表單送出後預設收起鍵盤（`blur()`）避免遮擋提示（除非指定連續掃碼）
+- **共用元件與版權列**：
+  - 狀態徽章（Badge）統一 `rounded-full px-2 py-0.5 text-[12px] font-medium`
+  - **資料列可用／停用狀態**：可用項目白底 `hover:bg-[#F8FAFC]` + 翠綠徽章 + 主色操作鈕（高 `h-[32px]`）；停用／過期項目整列 `bg-[#F1F5F9] opacity-65` + 珊瑚紅徽章 + 操作鈕 `disabled`
+  - **底部版權列**：頁面最底配置高 `24px`、`text-[12px] text-[#64748B]`，顯示 `© 2026 承智教育 承智補習班版權所有`
 
 ### 2. 公版 Header Bar（嚴禁更動高度、字級與防擠壓結構，僅替換 `[子系統名稱]` 與右側按鈕）
 
@@ -71,7 +80,7 @@
           <p class="text-[13px] text-[#64748B] mt-1">請輸入驗證資訊以繼續操作</p>
         </div>
         <div class="login-form flex flex-col gap-3">
-          <input type="text" id="loginInput1" placeholder="請輸入帳號或學號" class="login-input w-full h-[42px] px-3.5 text-[15px] border border-[#CBD5E1] rounded-[8px] focus:outline-none focus:border-[#1E468A] focus:ring-2 focus:ring-blue-500/20">
+          <input type="text" id="loginInput1" placeholder="請輸入帳號或學號" class="login-input w-full h-[42px] px-3.5 text-[16px] border border-[#CBD5E1] rounded-[8px] focus:outline-none focus:border-[#1E468A] focus:ring-2 focus:ring-blue-500/20">
           <button type="button" id="loginSubmitBtn" class="login-btn w-full h-[44px] mt-1 bg-[#1E468A] hover:bg-[#1E3A8A] text-white text-[15px] font-medium rounded-[8px] shadow-md transition-all flex items-center justify-center gap-2">
             <span>確認登入</span>
           </button>
@@ -80,20 +89,13 @@
       </div>
     </div>
 
-### 4. 元件尺寸尺與表格狀態邏輯
-- **等高標準尺**：輸入框／下拉選單高 `h-[38px]`、`rounded-[6px]`、`text-[14px]`；操作按鈕等高 `h-[38px]`；徽章 `rounded-full px-2 py-0.5 text-[12px] font-medium`
-- **Data Table**：隔行變色（奇數白／偶數 `#F8FAFC`），1px 邊框，儲存格 `py-1.5 px-2.5`；無資料直接顯示純文字
-- **資料列狀態**：
-  - 可用／正常：白底 `hover:bg-[#F8FAFC]` + 翠綠徽章 + 主色操作鈕（高 `h-[32px]`）
-  - 停用／過期：整列 `bg-[#F1F5F9] opacity-65` + 珊瑚紅徽章 + 操作鈕設 `disabled`
-
 ---
 
 ## 三、 UX 互動與前端資安
 
 ### 1. 互動體驗
 - **口語文案**：全介面採日常口語，**嚴禁出現「API、快取、資料庫、後端、暫存」等工程術語**
-- **鍵盤與防連點**：Focus 亮主色光暈；表單按 `Enter` 送出後清空並 Focus 輸入框；行內編輯按 `Enter` 觸發 `blur()` 自動存檔不清空；按鈕 Hover 微上浮 (`hover:-translate-y-0.5 transition-all shadow-md`)，送出中鎖定並顯示 Loading 轉圈，僅局部刷新 DOM
+- **鍵盤與防連點**：Focus 亮主色光暈；電腦版表單按 `Enter` 送出後清空並 Focus 輸入框；行內編輯按 `Enter` 觸發 `blur()` 自動存檔不清空；按鈕送出中鎖定並顯示 Loading 轉圈，僅局部刷新 DOM
 - **提示與音效**：一般訊息用圓角 Alert，重大異常彈 `alert()`；需響鈴系統於 Header 右側設「點擊啟用音效（`#F59E0B`）」按鈕，點擊解鎖後轉為「音效已就緒（`#10B981`）」
 
 ### 2. 隱私與資安
