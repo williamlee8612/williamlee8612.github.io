@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>承智教育 | 班內生公告系統</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 FontAwesome 6.5.1 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- 引入 Google Fonts Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* 模式 A 電腦版單頁滿版視窗鎖定與基礎字型 */
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-color: #F1F5F9;
+      color: #1E293B;
+      font-family: 'Noto Sans TC', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 統一細捲動條美化 */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* 獨立容器樣式定義 */
+    .portal-panel {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .section-heading {
+      font-size: clamp(15px, min(1.3vw, 2.2vh), 18px);
+      font-weight: 700;
+      color: #1E293B;
+    }
+    .link-card-item {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 14px;
+      transition: all 0.2s ease;
+    }
+    .link-card-item:hover {
+      border-color: #3B82F6;
+      background-color: #EFF6FF;
+      transform: translateY(-1px);
+    }
+    .bulletin-group-card {
+      background-color: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .bulletin-row-card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      transition: background-color 0.15s ease;
+    }
+    .bulletin-row-card:hover {
+      background-color: #EFF6FF;
+    }
+    .bulletin-text {
+      font-size: clamp(13px, min(1.1vw, 1.9vh), 15px);
+      line-height: 1.6;
+      color: #1E293B;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 公版 Header Bar -->
+  <header class="header-bar w-full h-[64px] bg-[#1E468A] text-white px-3 sm:px-5 flex items-center justify-between shadow-md shrink-0">
+    <div class="header-title-group flex items-center gap-2.5 min-w-0 flex-1">
+      <i class="fa-solid fa-graduation-cap text-[22px] text-[#BFDBFE] shrink-0"></i>
+      <h1 class="text-[clamp(18px,2.2vw,24px)] font-[600] tracking-wide truncate">
+        承智教育 <span class="text-[#BFDBFE] mx-1 font-normal">|</span> 班內生公告系統
+      </h1>
+    </div>
+    <div class="header-actions flex items-center gap-2 sm:gap-3 shrink-0">
+      <!-- 登入後顯示學生歡迎資訊 -->
+      <div id="studentWelcomeBox" class="hidden items-center gap-1.5 bg-[#16356B] px-3 py-1 rounded-full text-[13px] font-medium text-white border border-[#3B82F6]/30">
+        <i class="fa-solid fa-user-check text-[#BFDBFE] text-[12px]"></i>
+        <span id="studentWelcomeText">歡迎，同學</span>
+      </div>
+      <!-- 系統連線狀態燈號 -->
+      <div id="statusBadge" class="status-badge flex items-center gap-1.5 bg-[#16356B] px-2.5 py-1 rounded-full text-[13px] font-medium text-[#BFDBFE]">
+        <span id="statusDot" class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+        <span id="statusText">請先登入</span>
+      </div>
+      <!-- 重新整理按鈕 -->
+      <button type="button" id="refreshBtn" onclick="handleRefreshBulletins()" class="header-btn h-[36px] px-2.5 sm:px-3 bg-[#2855A1] hover:bg-[#1E3A8A] text-white text-[13px] rounded-[6px] flex items-center gap-1.5 transition-all disabled:opacity-50" disabled>
+        <i id="refreshIcon" class="fa-solid fa-rotate-right text-[13px]"></i>
+        <span class="hidden sm:inline">重新整理</span>
+      </button>
+      <!-- 登出切換帳號按鈕 -->
+      <button type="button" id="logoutBtn" onclick="handleLogout()" class="hidden h-[36px] px-2.5 sm:px-3 bg-[#16356B] hover:bg-[#B91C1C] text-[#BFDBFE] hover:text-white text-[13px] rounded-[6px] items-center gap-1.5 transition-all">
+        <i class="fa-solid fa-right-from-bracket text-[13px]"></i>
+        <span class="hidden sm:inline">登出</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主工作區（模式 A：左右雙欄單頁滿版） -->
+  <main class="w-[99%] max-w-[99%] mx-auto flex-1 min-h-0 py-2 px-1 flex flex-col gap-2.5">
+    
+    <!-- 系統訊息提示橫幅 -->
+    <div id="toastAlert" class="hidden shrink-0 rounded-[8px] px-3.5 py-2 text-[13px] font-medium flex items-center justify-between border shadow-xs">
+      <div class="flex items-center gap-2">
+        <i id="toastIcon" class="fa-solid fa-circle-info"></i>
+        <span id="toastMessage">訊息內容</span>
+      </div>
+      <button type="button" onclick="hideToast()" class="opacity-70 hover:opacity-100 px-1">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- 左右分割雙欄容器 -->
+    <div class="flex-1 min-h-0 grid grid-cols-12 gap-2.5">
+      
+      <!-- 左側區塊：常用網站連結操作區（佔 4 欄） -->
+      <section class="portal-panel col-span-4 shadow-sm">
+        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#E2E8F0] shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-[6px] bg-[#EFF6FF] text-[#1E468A] flex items-center justify-center">
+              <i class="fa-solid fa-compass text-[14px]"></i>
+            </span>
+            <h2 class="section-heading">常用學習與查詢系統</h2>
+          </div>
+          <span class="rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
+            點擊開啟新分頁
+          </span>
+        </div>
+
+        <!-- 連結卡片列表區（內部獨立捲動） -->
+        <div id="quickLinksContainer" class="flex-1 min-h-0 overflow-y-auto custom-scroll flex flex-col gap-2.5 pr-1">
+          <!-- 由 JS 動態渲染常用網站卡片 -->
+        </div>
+
+        <!-- 底部溫馨提醒卡 -->
+        <div class="mt-2.5 pt-2.5 border-t border-[#E2E8F0] shrink-0 bg-[#F8FAFC] rounded-[8px] p-2.5 flex items-start gap-2.5">
+          <i class="fa-solid fa-circle-info text-[#1E468A] text-[14px] mt-0.5 shrink-0"></i>
+          <p class="text-[12px] text-[#64748B] leading-relaxed">
+            點擊上方系統卡片將自動開啟新視窗，原公告頁面會為您保留。若有任何帳號或課程疑問，請洽櫃台老師。
+          </p>
+        </div>
+      </section>
+
+      <!-- 右側區塊：年級分類近期公告事項（佔 8 欄） -->
+      <section class="portal-panel col-span-8 shadow-sm">
+        <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#E2E8F0] shrink-0">
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="w-7 h-7 rounded-[6px] bg-[#EFF6FF] text-[#1E468A] flex items-center justify-center">
+              <i class="fa-solid fa-bullhorn text-[14px]"></i>
+            </span>
+            <h2 class="section-heading">班內生近期公告事項</h2>
+            <span id="bulletinTotalBadge" class="rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
+              共 0 則
+            </span>
+          </div>
+
+          <!-- 年級快速篩選頁籤列 -->
+          <div id="gradeFilterTabs" class="flex items-center gap-1.5 overflow-x-auto custom-scroll py-0.5">
+            <!-- 由 JS 動態產生年級篩選按鈕 -->
+          </div>
+        </div>
+
+        <!-- 公告分類清單區（內部獨立捲動） -->
+        <div id="bulletinListContainer" class="flex-1 min-h-0 overflow-y-auto custom-scroll flex flex-col gap-3 pr-1">
+          <!-- 登入前預設佔位畫面 -->
+          <div class="h-full flex flex-col items-center justify-center text-center text-[#64748B] py-10">
+            <i class="fa-solid fa-lock text-[32px] text-[#CBD5E1] mb-2.5"></i>
+            <p class="text-[14px] font-medium">請先完成班內生身分驗證以檢視最新公告</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 底部版權列 -->
+  <footer class="w-full h-[24px] px-4 flex items-center justify-center text-[12px] text-[#64748B] shrink-0">
+    © 2026 承智教育 承智補習班版權所有
+  </footer>
+
+  <!-- 公版 Login Modal（班內生身分驗證） -->
+  <div id="loginModal" class="login-overlay fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50">
+    <div class="login-card bg-white w-[92%] max-w-[400px] rounded-[12px] p-6 shadow-xl border border-[#E2E8F0]">
+      <div class="login-header flex flex-col items-center text-center mb-5">
+        <div class="w-12 h-12 rounded-full bg-[#EFF6FF] text-[#1E468A] flex items-center justify-center mb-2.5">
+          <i class="fa-solid fa-user-shield text-[22px]"></i>
+        </div>
+        <h2 class="text-[20px] font-bold text-[#1E293B]">承智教育 | 班內生公告系統</h2>
+        <p class="text-[13px] text-[#64748B] mt-1">請輸入學號與登記之手機號碼進行驗證</p>
+      </div>
+      <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="login-form flex flex-col gap-3">
+        <div>
+          <label for="loginStudentId" class="block text-[13px] font-medium text-[#1E293B] mb-1">學生學號</label>
+          <input type="text" id="loginStudentId" autocomplete="off" placeholder="請輸入學號" class="login-input w-full h-[42px] px-3.5 text-[16px] border border-[#CBD5E1] rounded-[8px] focus:outline-none focus:border-[#1E468A] focus:ring-2 focus:ring-blue-500/20">
+        </div>
+        <div>
+          <label for="loginPhone" class="block text-[13px] font-medium text-[#1E293B] mb-1">手機號碼</label>
+          <input type="password" id="loginPhone" autocomplete="off" placeholder="請輸入登記的手機號碼" class="login-input w-full h-[42px] px-3.5 text-[16px] border border-[#CBD5E1] rounded-[8px] focus:outline-none focus:border-[#1E468A] focus:ring-2 focus:ring-blue-500/20">
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="login-btn w-full h-[44px] mt-1 bg-[#1E468A] hover:bg-[#1E3A8A] text-white text-[15px] font-medium rounded-[8px] shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60">
+          <i id="loginBtnIcon" class="fa-solid fa-right-to-bracket"></i>
+          <span id="loginBtnText">確認登入</span>
+        </button>
+        <div id="loginErrorMsg" class="hidden text-[13px] text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-[6px] px-3 py-2 text-center"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // GAS Web App 網址設定
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzGAHgtncmlUEllkPl_CwRzsVcVg1z_d8r17XPXWjU6zLSoKXd6z5XTR9Gz6nC7lZkTvQ/exec";
+
+    // 左側常用網站設定清單（未來擴充只需於此陣列新增物件即可）
+    const QUICK_LINKS = [
+      {
+        title: "線上補課系統",
+        desc: "請假缺課登記、線上觀看課程錄影與補課進度查詢",
+        url: "https://williamlee8612.github.io/線上補課系統",
+        icon: "fa-solid fa-video",
+        badge: "影音學習"
+      },
+      {
+        title: "課程行事曆與聯絡本查詢",
+        desc: "查看各班上課時間表、段考複習進度與每日聯絡事項",
+        url: "https://williamlee8612.github.io/課程行事曆與聯絡本查詢",
+        icon: "fa-solid fa-calendar-days",
+        badge: "課務查詢"
+      }
+    ];
+
+    // 無痕記憶體狀態（嚴禁使用 localStorage 或 sessionStorage 儲存個資）
+    let currentStudent = null;
+    let allBulletins = [];
+    let selectedGrade = "全部";
+
+    // 頁面載入初始化
+    document.addEventListener("DOMContentLoaded", () => {
+      renderQuickLinks();
+      document.getElementById("loginStudentId").focus();
+    });
+
+    // 渲染左側常用網站連結卡片
+    function renderQuickLinks() {
+      const container = document.getElementById("quickLinksContainer");
+      container.innerHTML = QUICK_LINKS.map(item => `
+        <a href="${encodeURI(item.url)}" target="_blank" rel="noopener noreferrer" class="link-card-item group flex items-center justify-between gap-3 shadow-xs">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-[8px] bg-[#EFF6FF] group-hover:bg-[#1E468A] text-[#1E468A] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+              <i class="${item.icon} text-[17px]"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-0.5">
+                <h3 class="text-[clamp(14px,1.2vw,16px)] font-bold text-[#1E293B] group-hover:text-[#1E468A] truncate">
+                  ${escapeHtml(item.title)}
+                </h3>
+                <span class="rounded-full px-2 py-0.5 text-[11px] font-medium bg-[#F1F5F9] text-[#64748B] group-hover:bg-white group-hover:text-[#1E468A] shrink-0">
+                  ${escapeHtml(item.badge)}
+                </span>
+              </div>
+              <p class="text-[12px] text-[#64748B] line-clamp-2 leading-snug">
+                ${escapeHtml(item.desc)}
+              </p>
+            </div>
+          </div>
+          <div class="w-7 h-7 rounded-full bg-[#F8FAFC] group-hover:bg-[#1E468A] text-[#64748B] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+            <i class="fa-solid fa-arrow-up-right-from-square text-[12px]"></i>
+          </div>
+        </a>
+      `).join("");
+    }
+
+    // 統一網路請求函式（避開 CORS 預檢）
+    async function callService(action, data = {}) {
+      const response = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        redirect: "follow",
+        body: JSON.stringify({ action, data })
+      });
+      if (!response.ok) {
+        throw new Error("網路連線異常");
+      }
+      return await response.json();
+    }
+
+    // 處理登入表單送出
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const idInput = document.getElementById("loginStudentId");
+      const phoneInput = document.getElementById("loginPhone");
+      const errorBox = document.getElementById("loginErrorMsg");
+      const submitBtn = document.getElementById("loginSubmitBtn");
+      const btnIcon = document.getElementById("loginBtnIcon");
+      const btnText = document.getElementById("loginBtnText");
+
+      const studentId = idInput.value.trim();
+      const phone = phoneInput.value.trim();
+
+      errorBox.classList.add("hidden");
+      if (!studentId || !phone) {
+        showLoginError("請完整輸入學號與手機號碼");
+        if (!studentId) idInput.focus();
+        else phoneInput.focus();
+        return;
+      }
+
+      // 鎖定按鈕並顯示驗證中狀態
+      submitBtn.disabled = true;
+      btnIcon.className = "fa-solid fa-spinner fa-spin";
+      btnText.textContent = "驗證中...";
+      updateHeaderStatus("connecting", "身分驗證中");
+
+      try {
+        const res = await callService("studentLogin", { studentId, phone });
+
+        if (res.code === 200 && res.success) {
+          currentStudent = res.data.student;
+          allBulletins = res.data.bulletins || [];
+          selectedGrade = "全部";
+
+          // 清空輸入框並隱藏登入視窗
+          idInput.value = "";
+          phoneInput.value = "";
+          document.getElementById("loginModal").classList.add("hidden");
+
+          // 更新 Header 個人資訊與操作按鈕
+          const welcomeBox = document.getElementById("studentWelcomeBox");
+          welcomeBox.classList.remove("hidden");
+          welcomeBox.classList.add("flex");
+          document.getElementById("studentWelcomeText").textContent = `歡迎，${currentStudent.name} 同學`;
+
+          const logoutBtn = document.getElementById("logoutBtn");
+          logoutBtn.classList.remove("hidden");
+          logoutBtn.classList.add("flex");
+          document.getElementById("refreshBtn").disabled = false;
+
+          updateHeaderStatus("online", "系統已連線");
+          renderGradeTabs();
+          renderBulletins();
+          showToast("success", `登入成功！已為您載入最新公告事項`);
+        } else if (res.code === 400 || res.code === 404) {
+          updateHeaderStatus("warning", "驗證未通過");
+          showLoginError(res.message || "學號或手機號碼不正確");
+          phoneInput.value = "";
+          phoneInput.focus();
+        } else {
+          throw new Error(res.message || "系統發生異常");
+        }
+      } catch (err) {
+        updateHeaderStatus("error", "連線異常");
+        alert("系統連線發生異常，請確認網路狀態或稍後再試。");
+      } finally {
+        submitBtn.disabled = false;
+        btnIcon.className = "fa-solid fa-right-to-bracket";
+        btnText.textContent = "確認登入";
+      }
+    }
+
+    // 顯示登入視窗錯誤訊息
+    function showLoginError(msg) {
+      const errorBox = document.getElementById("loginErrorMsg");
+      errorBox.textContent = msg;
+      errorBox.classList.remove("hidden");
+    }
+
+    // 重新整理最新公告
+    async function handleRefreshBulletins() {
+      if (!currentStudent) return;
+      const refreshBtn = document.getElementById("refreshBtn");
+      const refreshIcon = document.getElementById("refreshIcon");
+
+      refreshBtn.disabled = true;
+      refreshIcon.classList.add("fa-spin");
+      updateHeaderStatus("connecting", "更新公告中");
+
+      try {
+        const res = await callService("getBulletins", {});
+        if (res.code === 200 && res.success) {
+          allBulletins = res.data.bulletins || [];
+          // 若原本篩選的年級已無公告則自動切回全部
+          const availableGrades = getDistinctGrades();
+          if (selectedGrade !== "全部" && !availableGrades.includes(selectedGrade)) {
+            selectedGrade = "全部";
+          }
+          renderGradeTabs();
+          renderBulletins();
+          updateHeaderStatus("online", "系統已連線");
+          showToast("success", "公告內容已更新至最新狀態");
+        } else {
+          updateHeaderStatus("warning", "更新失敗");
+          showToast("warning", res.message || "無法取得最新公告");
+        }
+      } catch (err) {
+        updateHeaderStatus("error", "連線異常");
+        alert("更新公告時發生連線異常，請稍後再試。");
+      } finally {
+        refreshBtn.disabled = false;
+        refreshIcon.classList.remove("fa-spin");
+      }
+    }
+
+    // 登出並清除記憶體狀態
+    function handleLogout() {
+      currentStudent = null;
+      allBulletins = [];
+      selectedGrade = "全部";
+
+      document.getElementById("studentWelcomeBox").classList.add("hidden");
+      document.getElementById("studentWelcomeBox").classList.remove("flex");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.remove("flex");
+      document.getElementById("refreshBtn").disabled = true;
+      document.getElementById("gradeFilterTabs").innerHTML = "";
+      document.getElementById("bulletinTotalBadge").textContent = "共 0 則";
+      document.getElementById("bulletinListContainer").innerHTML = `
+        <div class="h-full flex flex-col items-center justify-center text-center text-[#64748B] py-10">
+          <i class="fa-solid fa-lock text-[32px] text-[#CBD5E1] mb-2.5"></i>
+          <p class="text-[14px] font-medium">請先完成班內生身分驗證以檢視最新公告</p>
+        </div>
+      `;
+
+      hideToast();
+      updateHeaderStatus("idle", "請先登入");
+      document.getElementById("loginErrorMsg").classList.add("hidden");
+      document.getElementById("loginModal").classList.remove("hidden");
+      document.getElementById("loginStudentId").focus();
+    }
+
+    // 取得不重複年級清單（「全體」固定排在最前面）
+    function getDistinctGrades() {
+      const set = new Set();
+      allBulletins.forEach(item => set.add(item.grade));
+      const list = Array.from(set);
+      list.sort((a, b) => {
+        if (a === "全體") return -1;
+        if (b === "全體") return 1;
+        return a.localeCompare(b, "zh-Hant");
+      });
+      return list;
+    }
+
+    // 渲染年級篩選頁籤
+    function renderGradeTabs() {
+      const container = document.getElementById("gradeFilterTabs");
+      const grades = ["全部", ...getDistinctGrades()];
+
+      container.innerHTML = grades.map(grade => {
+        const isActive = grade === selectedGrade;
+        const count = grade === "全部"
+          ? allBulletins.length
+          : allBulletins.filter(b => b.grade === grade).length;
+
+        const btnStyle = isActive
+          ? "bg-[#1E468A] text-white border-[#1E468A]"
+          : "bg-[#F8FAFC] hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#1E468A] border-[#E2E8F0]";
+
+        return `
+          <button type="button" onclick="selectGradeTab('${escapeHtml(grade)}')" class="h-[30px] px-2.5 rounded-[6px] border text-[12px] font-medium flex items-center gap-1.5 shrink-0 transition-colors ${btnStyle}">
+            <span>${escapeHtml(grade)}</span>
+            <span class="text-[11px] opacity-80">(${count})</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    // 切換年級篩選頁籤
+    function selectGradeTab(grade) {
+      selectedGrade = grade;
+      renderGradeTabs();
+      renderBulletins();
+    }
+
+    // 依年級分類渲染近期公告事項
+    function renderBulletins() {
+      const container = document.getElementById("bulletinListContainer");
+      const filtered = selectedGrade === "全部"
+        ? allBulletins
+        : allBulletins.filter(b => b.grade === selectedGrade);
+
+      document.getElementById("bulletinTotalBadge").textContent = `共 ${filtered.length} 則`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center text-[#64748B] py-10">
+            <i class="fa-regular fa-folder-open text-[32px] text-[#CBD5E1] mb-2.5"></i>
+            <p class="text-[14px] font-medium">目前尚無進行中的公告事項</p>
+          </div>
+        `;
+        return;
+      }
+
+      // 依年級分組整理（「全體」優先顯示，其餘依年級排列）
+      const groups = {};
+      filtered.forEach(item => {
+        if (!groups[item.grade]) {
+          groups[item.grade] = [];
+        }
+        groups[item.grade].push(item);
+      });
+
+      const orderedGrades = Object.keys(groups).sort((a, b) => {
+        if (a === "全體") return -1;
+        if (b === "全體") return 1;
+        return a.localeCompare(b, "zh-Hant");
+      });
+
+      container.innerHTML = orderedGrades.map(grade => {
+        const items = groups[grade];
+        const isAllGrade = grade === "全體";
+        const groupBadgeClass = isAllGrade
+          ? "bg-[#1E468A] text-white"
+          : "bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]";
+
+        const rowsHtml = items.map(item => {
+          // 依是否即將到期套用對應情境配色
+          const expireBadge = item.isSoon
+            ? `<span class="rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center gap-1 shrink-0">
+                 <span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>
+                 即將到期：${escapeHtml(item.expireDate)}
+               </span>`
+            : `<span class="rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center gap-1 shrink-0">
+                 <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                 公告期限：${escapeHtml(item.expireDate)}
+               </span>`;
+
+          return `
+            <div class="bulletin-row-card flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[12px] font-semibold text-[#1E468A] flex items-center gap-1.5">
+                  <i class="fa-solid fa-thumbtack text-[11px]"></i>
+                  <span>${escapeHtml(grade)}公告</span>
+                </span>
+                ${expireBadge}
+              </div>
+              <div class="bulletin-text">${linkifyText(item.content)}</div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="bulletin-group-card flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[12px] font-bold ${groupBadgeClass}">
+                  ${escapeHtml(grade)}
+                </span>
+                <span class="text-[12px] text-[#64748B]">共 ${items.length} 則有效公告</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              ${rowsHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 更新 Header 連線狀態燈號
+    function updateHeaderStatus(state, text) {
+      const dot = document.getElementById("statusDot");
+      const label = document.getElementById("statusText");
+      label.textContent = text;
+
+      if (state === "online") {
+        dot.className = "w-2 h-2 rounded-full bg-[#10B981]";
+      } else if (state === "connecting" || state === "warning") {
+        dot.className = "w-2 h-2 rounded-full bg-[#F59E0B]";
+      } else if (state === "error") {
+        dot.className = "w-2 h-2 rounded-full bg-[#EF4444]";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-[#3B82F6]";
+      }
+    }
+
+    // 顯示上方圓角提示 Alert
+    function showToast(type, message) {
+      const box = document.getElementById("toastAlert");
+      const icon = document.getElementById("toastIcon");
+      const msgEl = document.getElementById("toastMessage");
+
+      msgEl.textContent = message;
+      box.classList.remove("hidden");
+
+      if (type === "success") {
+        box.className = "shrink-0 rounded-[8px] px-3.5 py-2 text-[13px] font-medium flex items-center justify-between border shadow-xs bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]";
+        icon.className = "fa-solid fa-circle-check text-[#10B981]";
+      } else if (type === "warning") {
+        box.className = "shrink-0 rounded-[8px] px-3.5 py-2 text-[13px] font-medium flex items-center justify-between border shadow-xs bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]";
+        icon.className = "fa-solid fa-triangle-exclamation text-[#F59E0B]";
+      } else {
+        box.className = "shrink-0 rounded-[8px] px-3.5 py-2 text-[13px] font-medium flex items-center justify-between border shadow-xs bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]";
+        icon.className = "fa-solid fa-circle-info text-[#3B82F6]";
+      }
+    }
+
+    // 隱藏提示 Alert
+    function hideToast() {
+      document.getElementById("toastAlert").classList.add("hidden");
+    }
+
+    // 基礎 HTML 跳脫防 XSS
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // 自動將公告內文中的網址轉為可點擊新分頁連結
+    function linkifyText(str) {
+      const escaped = escapeHtml(str);
+      const urlRegex = /(https?:\/\/[^\s<]+)/g;
+      return escaped.replace(urlRegex, '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-[#1D4ED8] underline hover:text-[#1E3A8A] font-medium">$1</a>');
+    }
+  </script>
+</body>
+</html>
