@@ -156,10 +156,39 @@
       background-color: #FFFFFF;
       border: 1px solid #E2E8F0;
       border-radius: 10px;
-      padding: 12px;
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
+    }
+
+    /* 年級快速篩選按鈕獨立樣式 */
+    .grade-filter-btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid #CBD5E1;
+      background-color: #FFFFFF;
+      color: #475569;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .grade-filter-btn:hover {
+      border-color: #3B82F6;
+      color: #1E468A;
+      background-color: #EFF6FF;
+    }
+    .grade-filter-btn-active {
+      background-color: #1E468A;
+      border-color: #1E468A;
+      color: #FFFFFF;
+    }
+    .grade-filter-btn-active:hover {
+      background-color: #1E3A8A;
+      color: #FFFFFF;
     }
 
     /* 年級分組區塊卡片獨立樣式 */
@@ -172,19 +201,18 @@
     .grade-group-header {
       background-color: #EFF6FF;
       border-bottom: 1px solid #BFDBFE;
-      padding: 8px 14px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 8px;
     }
 
     /* 單筆公告列獨立樣式 */
     .bulletin-row {
-      padding: 10px 14px;
+      padding: 13px 16px;
       border-bottom: 1px solid #F1F5F9;
       display: flex;
       align-items: flex-start;
-      justify-content: space-between;
       gap: 12px;
       transition: background-color 0.15s ease;
     }
@@ -195,16 +223,28 @@
       background-color: #F8FAFC;
     }
 
-    /* 公版登入遮罩與卡片獨立樣式 */
-    .login-overlay {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(4px);
+    /* 公告內文超連結獨立樣式 */
+    .bulletin-link {
+      color: #1D4ED8;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      word-break: break-all;
+      transition: color 0.15s ease;
+    }
+    .bulletin-link:hover {
+      color: #1E3A8A;
+    }
+
+    /* 單純淺灰底登入區（保留頂部標題列與底部版權列） */
+    .login-screen {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background-color: #F1F5F9;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 50;
+      padding: 16px;
     }
     .login-card {
       background-color: #FFFFFF;
@@ -299,12 +339,40 @@
     </div>
   </header>
 
+  <!-- 淺灰底登入入口區（保留頂部標題列） -->
+  <section id="loginModal" class="login-screen">
+    <div class="login-card shadow-md">
+      <div class="flex flex-col items-center text-center mb-5">
+        <div class="w-12 h-12 rounded-full bg-[#EFF6FF] text-[#1E468A] flex items-center justify-center mb-2.5">
+          <i class="fa-solid fa-user-shield text-[22px]"></i>
+        </div>
+        <h2 class="text-[20px] font-bold text-[#1E293B]">承智教育 | 班內生班務系統</h2>
+        <p class="text-[13px] text-[#64748B] mt-1">請輸入學號與登記之手機號碼進行驗證</p>
+      </div>
+      <div class="flex flex-col gap-3">
+        <div>
+          <label for="loginAccountInput" class="block text-[13px] font-medium text-[#1E293B] mb-1">學生帳號（學號）</label>
+          <input type="text" id="loginAccountInput" placeholder="請輸入學號，例如：140001" autocomplete="off" class="login-input">
+        </div>
+        <div>
+          <label for="loginPasswordInput" class="block text-[13px] font-medium text-[#1E293B] mb-1">登入密碼（手機號碼）</label>
+          <input type="password" id="loginPasswordInput" placeholder="請輸入登記之手機號碼" autocomplete="off" class="login-input">
+        </div>
+        <button type="button" id="loginSubmitBtn" class="login-btn shadow-md">
+          <i id="loginBtnIcon" class="fa-solid fa-right-to-bracket text-[14px]"></i>
+          <span id="loginBtnText">確認登入</span>
+        </button>
+        <div id="loginErrorMsg" class="hidden text-[13px] text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-[6px] px-3 py-2 text-center"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- 電腦版雙欄主工作區（登入成功後顯示） -->
   <main id="mainWorkspace" class="main-workspace hidden">
-    <!-- 左半部：4 張功能導覽卡片 -->
+    <!-- 左半部：功能選單 -->
     <aside class="nav-sidebar">
       <div class="bg-white border border-[#E2E8F0] rounded-[10px] p-3 shadow-sm flex flex-col gap-2">
-        <div class="text-[12px] font-semibold text-[#64748B] px-1 tracking-wider">班務功能選單</div>
+        <div class="text-[13px] font-semibold text-[#64748B] px-1 tracking-wider">功能選單</div>
 
         <!-- 卡片 1：班部公告（首頁） -->
         <button type="button" class="nav-card nav-card-active shadow-sm" data-tab="bulletin">
@@ -339,8 +407,8 @@
           </div>
         </button>
 
-        <!-- 卡片 4：線上補課網站（預留擴充） -->
-        <button type="button" class="nav-card shadow-sm" data-tab="makeup">
+        <!-- 卡片 4：線上補課網站（點擊開新分頁跳轉） -->
+        <button type="button" id="makeupSiteBtn" class="nav-card shadow-sm">
           <div class="w-9 h-9 rounded-[8px] bg-[#EFF6FF] text-[#1E468A] flex items-center justify-center shrink-0">
             <i class="fa-solid fa-video text-[15px]"></i>
           </div>
@@ -355,24 +423,22 @@
     <!-- 右半部：功能內容顯示區 -->
     <section class="content-panel shadow-sm">
       <!-- 分頁 1：班部公告（首頁） -->
-      <div id="tab-bulletin" class="flex-1 min-h-0 flex flex-col gap-2.5">
-        <div class="flex items-center justify-between pb-2 border-b border-[#E2E8F0] shrink-0">
-          <div class="flex items-center gap-2">
+      <div id="tab-bulletin" class="flex-1 min-h-0 flex flex-col gap-3">
+        <!-- 頂端標題與年級快速篩選列 -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-[#E2E8F0] shrink-0">
+          <div class="flex items-center gap-2 shrink-0">
             <span class="w-1.5 h-5 rounded-full bg-[#1E468A]"></span>
-            <h2 class="text-[clamp(16px,1.5vw,19px)] font-bold text-[#1E293B]">班部公告布告欄</h2>
+            <h2 class="text-[clamp(18px,1.6vw,22px)] font-bold text-[#1E293B]">班部公告</h2>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="bulletinSummaryBadge" class="rounded-full px-2.5 py-0.5 text-[12px] font-medium bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
-              載入中
-            </span>
-          </div>
+          <!-- 年級快速篩選按鈕容器 -->
+          <div id="gradeFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
 
         <!-- 公告提示訊息條 -->
-        <div id="bulletinAlert" class="hidden rounded-[6px] px-3 py-2 text-[13px] border shrink-0"></div>
+        <div id="bulletinAlert" class="hidden rounded-[6px] px-3 py-2 text-[14px] border shrink-0"></div>
 
-        <!-- 公告內部捲動區（依年級分組顯示） -->
-        <div id="bulletinContainer" class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1 flex flex-col gap-3"></div>
+        <!-- 公告內部捲動區（單欄滿寬、依年級分組顯示） -->
+        <div id="bulletinContainer" class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1 flex flex-col gap-3.5"></div>
       </div>
 
       <!-- 分頁 2：年級行事曆（擴充預留頁） -->
@@ -392,45 +458,8 @@
         <h3 class="text-[18px] font-bold text-[#1E293B]">成績查詢</h3>
         <p class="text-[14px] text-[#64748B] mt-1">此功能正在規劃建置中，開放後即可檢視個人歷次測驗分數與學習紀錄。</p>
       </div>
-
-      <!-- 分頁 4：線上補課網站（擴充預留頁） -->
-      <div id="tab-makeup" class="hidden flex-1 min-h-0 flex flex-col items-center justify-center text-center p-6">
-        <div class="w-14 h-14 rounded-full bg-[#EFF6FF] text-[#1E468A] flex items-center justify-center mb-3">
-          <i class="fa-solid fa-video text-[24px]"></i>
-        </div>
-        <h3 class="text-[18px] font-bold text-[#1E293B]">線上補課網站</h3>
-        <p class="text-[14px] text-[#64748B] mt-1">此功能正在規劃建置中，開放後可由此快速前往線上補課系統。</p>
-      </div>
     </section>
   </main>
-
-  <!-- 公版 Login Modal -->
-  <div id="loginModal" class="login-overlay">
-    <div class="login-card shadow-xl">
-      <div class="flex flex-col items-center text-center mb-5">
-        <div class="w-12 h-12 rounded-full bg-[#EFF6FF] text-[#1E468A] flex items-center justify-center mb-2.5">
-          <i class="fa-solid fa-user-shield text-[22px]"></i>
-        </div>
-        <h2 class="text-[20px] font-bold text-[#1E293B]">承智教育 | 班內生班務系統</h2>
-        <p class="text-[13px] text-[#64748B] mt-1">請輸入學號與登記之手機號碼進行驗證</p>
-      </div>
-      <div class="flex flex-col gap-3">
-        <div>
-          <label for="loginAccountInput" class="block text-[13px] font-medium text-[#1E293B] mb-1">學生帳號（學號）</label>
-          <input type="text" id="loginAccountInput" placeholder="請輸入學號，例如：140001" autocomplete="off" class="login-input">
-        </div>
-        <div>
-          <label for="loginPasswordInput" class="block text-[13px] font-medium text-[#1E293B] mb-1">登入密碼（手機號碼）</label>
-          <input type="password" id="loginPasswordInput" placeholder="請輸入登記之手機號碼" autocomplete="off" class="login-input">
-        </div>
-        <button type="button" id="loginSubmitBtn" class="login-btn shadow-md">
-          <i id="loginBtnIcon" class="fa-solid fa-right-to-bracket text-[14px]"></i>
-          <span id="loginBtnText">確認登入</span>
-        </button>
-        <div id="loginErrorMsg" class="hidden text-[13px] text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-[6px] px-3 py-2 text-center"></div>
-      </div>
-    </div>
-  </div>
 
   <!-- 底部版權列 -->
   <footer class="footer-bar">
@@ -440,9 +469,13 @@
   <script>
     // 請填入部署完成之 Google Apps Script 網頁應用程式網址
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzGAHgtncmlUEllkPl_CwRzsVcVg1z_d8r17XPXWjU6zLSoKXd6z5XTR9Gz6nC7lZkTvQ/exec";
+    // 線上補課網站外部網址
+    const MAKEUP_SITE_URL = "https://williamlee8612.github.io/線上補課系統";
 
-    // 僅存放於記憶體中之目前登入狀態（嚴禁使用 localStorage 或 sessionStorage）
+    // 僅存放於記憶體中之目前登入狀態與公告清單（嚴禁使用 localStorage 或 sessionStorage）
     let currentStudent = null;
+    let allBulletinGroups = [];
+    let selectedGradeFilter = "ALL";
     let isRequesting = false;
 
     // 取得頁面元素參照
@@ -463,10 +496,11 @@
     const refreshIcon = document.getElementById("refreshIcon");
     const logoutBtn = document.getElementById("logoutBtn");
 
-    const bulletinSummaryBadge = document.getElementById("bulletinSummaryBadge");
+    const gradeFilterBar = document.getElementById("gradeFilterBar");
     const bulletinAlert = document.getElementById("bulletinAlert");
     const bulletinContainer = document.getElementById("bulletinContainer");
-    const navCards = document.querySelectorAll(".nav-card");
+    const navCards = document.querySelectorAll(".nav-card[data-tab]");
+    const makeupSiteBtn = document.getElementById("makeupSiteBtn");
 
     // 頁面載入後自動聚焦學號輸入框
     window.addEventListener("DOMContentLoaded", function () {
@@ -493,6 +527,11 @@
     refreshBtn.addEventListener("click", handleRefreshBulletins);
     logoutBtn.addEventListener("click", handleLogout);
 
+    // 點擊線上補課網站直接以新分頁開啟
+    makeupSiteBtn.addEventListener("click", function () {
+      window.open(MAKEUP_SITE_URL, "_blank", "noopener,noreferrer");
+    });
+
     navCards.forEach(function (card) {
       card.addEventListener("click", function () {
         const targetTab = card.getAttribute("data-tab");
@@ -500,7 +539,7 @@
       });
     });
 
-    // 統一與 GAS 溝通之請求函式（避開 CORS 預檢）
+    // 統一與系統溝通之請求函式（避開 CORS 預檢）
     async function sendPortalRequest(action, data) {
       if (!GAS_URL) {
         throw new Error("系統尚未設定連線網址，請先填入 GAS_URL");
@@ -596,7 +635,7 @@
           refreshBtn.classList.remove("hidden");
           logoutBtn.classList.remove("hidden");
 
-          // 清空輸入框並關閉登入遮罩
+          // 清空輸入框並切換至主工作區
           loginAccountInput.value = "";
           loginPasswordInput.value = "";
           loginModal.classList.add("hidden");
@@ -604,7 +643,11 @@
 
           updateConnectionStatus("ok", "系統連線正常");
           switchTab("bulletin");
-          renderBulletinGroups(res.data.bulletins || []);
+
+          allBulletinGroups = res.data.bulletins || [];
+          selectedGradeFilter = "ALL";
+          renderGradeFilterBar();
+          renderBulletinGroups();
         } else if (res.code === 400 || res.code === 404) {
           updateConnectionStatus("warn", "驗證未通過");
           showLoginError(res.message || "學號或手機號碼不符");
@@ -633,7 +676,18 @@
       try {
         const res = await sendPortalRequest("getBulletins", {});
         if (res.code === 200 && res.success) {
-          renderBulletinGroups(res.data.bulletins || []);
+          allBulletinGroups = res.data.bulletins || [];
+
+          // 若先前選取的年級已無公告則切回全部
+          const stillExists = allBulletinGroups.some(function (g) {
+            return g.grade === selectedGradeFilter;
+          });
+          if (selectedGradeFilter !== "ALL" && !stillExists) {
+            selectedGradeFilter = "ALL";
+          }
+
+          renderGradeFilterBar();
+          renderBulletinGroups();
           updateConnectionStatus("ok", "系統連線正常");
           showBulletinAlert("success", "公告內容已更新至最新狀態");
         } else if (res.code === 400 || res.code === 404) {
@@ -656,6 +710,9 @@
     // 登出並清除畫面上的學生資料
     function handleLogout() {
       currentStudent = null;
+      allBulletinGroups = [];
+      selectedGradeFilter = "ALL";
+      gradeFilterBar.innerHTML = "";
       bulletinContainer.innerHTML = "";
       bulletinAlert.classList.add("hidden");
       mainWorkspace.classList.add("hidden");
@@ -686,7 +743,7 @@
         }
       });
 
-      const tabIds = ["bulletin", "calendar", "grades", "makeup"];
+      const tabIds = ["bulletin", "calendar", "grades"];
       tabIds.forEach(function (id) {
         const panel = document.getElementById("tab-" + id);
         if (id === tabKey) {
@@ -699,7 +756,7 @@
 
     // 顯示公告區操作提示條
     function showBulletinAlert(type, message) {
-      bulletinAlert.className = "rounded-[6px] px-3 py-2 text-[13px] border shrink-0";
+      bulletinAlert.className = "rounded-[6px] px-3 py-2 text-[14px] border shrink-0";
       if (type === "success") {
         bulletinAlert.classList.add("bg-[#ECFDF5]", "border-[#A7F3D0]", "text-[#047857]");
       } else {
@@ -713,88 +770,126 @@
       }, 3000);
     }
 
-    // 渲染依年級分組之班部公告列表
-    function renderBulletinGroups(groups) {
+    // 渲染右側頂端之年級快速篩選列
+    function renderGradeFilterBar() {
+      gradeFilterBar.innerHTML = "";
+      if (!allBulletinGroups || allBulletinGroups.length === 0) {
+        return;
+      }
+
+      // 建立全部按鈕
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = selectedGradeFilter === "ALL"
+        ? "grade-filter-btn grade-filter-btn-active"
+        : "grade-filter-btn";
+      allBtn.textContent = "全部";
+      allBtn.addEventListener("click", function () {
+        selectedGradeFilter = "ALL";
+        renderGradeFilterBar();
+        renderBulletinGroups();
+      });
+      gradeFilterBar.appendChild(allBtn);
+
+      // 依目前有效公告動態建立各年級篩選按鈕
+      allBulletinGroups.forEach(function (group) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = selectedGradeFilter === group.grade
+          ? "grade-filter-btn grade-filter-btn-active"
+          : "grade-filter-btn";
+        btn.textContent = group.grade;
+        btn.addEventListener("click", function () {
+          selectedGradeFilter = group.grade;
+          renderGradeFilterBar();
+          renderBulletinGroups();
+        });
+        gradeFilterBar.appendChild(btn);
+      });
+    }
+
+    // 將公告純文字安全轉換為包含可點擊網址之 DOM 片段
+    function appendLinkifiedContent(containerEl, rawText) {
+      const urlRegex = /(https?:\/\/[^\s]+)/g;
+      const parts = String(rawText || "").split(urlRegex);
+
+      parts.forEach(function (part) {
+        if (!part) return;
+        if (part.indexOf("http://") === 0 || part.indexOf("https://") === 0) {
+          const anchor = document.createElement("a");
+          anchor.href = part;
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+          anchor.className = "bulletin-link";
+          anchor.textContent = part;
+          containerEl.appendChild(anchor);
+        } else {
+          containerEl.appendChild(document.createTextNode(part));
+        }
+      });
+    }
+
+    // 渲染依年級分組之班部公告列表（單欄大字級、隱藏則數與到期日）
+    function renderBulletinGroups() {
       bulletinContainer.innerHTML = "";
 
-      if (!groups || groups.length === 0) {
-        bulletinSummaryBadge.textContent = "目前共 0 則有效公告";
+      const visibleGroups = selectedGradeFilter === "ALL"
+        ? allBulletinGroups
+        : allBulletinGroups.filter(function (g) {
+            return g.grade === selectedGradeFilter;
+          });
+
+      if (!visibleGroups || visibleGroups.length === 0) {
         const emptyBox = document.createElement("div");
         emptyBox.className = "flex-1 flex flex-col items-center justify-center text-center py-10 text-[#64748B]";
-        emptyBox.innerHTML = '<i class="fa-regular fa-folder-open text-[28px] mb-2 text-[#94A3B8]"></i><p class="text-[14px]">目前尚無有效之班部公告</p>';
+        emptyBox.innerHTML = '<i class="fa-regular fa-folder-open text-[32px] mb-2 text-[#94A3B8]"></i><p class="text-[16px]">目前尚無有效之班部公告</p>';
         bulletinContainer.appendChild(emptyBox);
         return;
       }
 
-      let totalCount = 0;
-
-      groups.forEach(function (group) {
+      visibleGroups.forEach(function (group) {
         const items = group.items || [];
-        totalCount += items.length;
 
         const groupCard = document.createElement("div");
         groupCard.className = "grade-group-card shadow-sm shrink-0";
 
-        // 年級區塊標題列
+        // 年級區塊標題列（僅顯示年級名稱）
         const groupHeader = document.createElement("div");
         groupHeader.className = "grade-group-header";
 
-        const titleLeft = document.createElement("div");
-        titleLeft.className = "flex items-center gap-2";
         const badgeIcon = document.createElement("i");
-        badgeIcon.className = "fa-solid fa-layer-group text-[13px] text-[#1E468A]";
+        badgeIcon.className = "fa-solid fa-layer-group text-[15px] text-[#1E468A]";
+
         const gradeTitle = document.createElement("span");
-        gradeTitle.className = "text-[clamp(14px,1.2vw,16px)] font-bold text-[#1E468A]";
+        gradeTitle.className = "text-[clamp(16px,1.4vw,19px)] font-bold text-[#1E468A]";
         gradeTitle.textContent = group.grade;
-        titleLeft.appendChild(badgeIcon);
-        titleLeft.appendChild(gradeTitle);
 
-        const countBadge = document.createElement("span");
-        countBadge.className = "rounded-full px-2 py-0.5 text-[12px] font-medium bg-white text-[#1E468A] border border-[#BFDBFE]";
-        countBadge.textContent = items.length + " 則公告";
-
-        groupHeader.appendChild(titleLeft);
-        groupHeader.appendChild(countBadge);
+        groupHeader.appendChild(badgeIcon);
+        groupHeader.appendChild(gradeTitle);
         groupCard.appendChild(groupHeader);
 
-        // 該年級底下所有未過期公告列
+        // 該年級底下所有未過期公告列（放大字級且無到期日標籤）
         const listWrap = document.createElement("div");
         items.forEach(function (item, idx) {
           const row = document.createElement("div");
           row.className = "bulletin-row";
 
-          const leftCol = document.createElement("div");
-          leftCol.className = "flex items-start gap-2.5 min-w-0 flex-1";
-
           const numTag = document.createElement("span");
-          numTag.className = "w-5 h-5 rounded-full bg-[#EFF6FF] text-[#1D4ED8] text-[12px] font-semibold flex items-center justify-center shrink-0 mt-0.5";
+          numTag.className = "w-6 h-6 rounded-full bg-[#EFF6FF] text-[#1D4ED8] text-[13px] font-bold flex items-center justify-center shrink-0 mt-0.5";
           numTag.textContent = String(idx + 1);
 
           const contentText = document.createElement("div");
-          contentText.className = "text-[clamp(14px,1.1vw,15px)] text-[#1E293B] leading-relaxed whitespace-pre-line break-words";
-          contentText.textContent = item.content;
+          contentText.className = "text-[clamp(16px,1.3vw,18px)] text-[#1E293B] leading-relaxed whitespace-pre-line break-words flex-1 min-w-0";
+          appendLinkifiedContent(contentText, item.content);
 
-          leftCol.appendChild(numTag);
-          leftCol.appendChild(contentText);
-
-          // 右側到期日徽章
-          const expireBadge = document.createElement("span");
-          const isPermanent = item.expireDate === "長期有效";
-          expireBadge.className = isPermanent
-            ? "rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] shrink-0"
-            : "rounded-full px-2 py-0.5 text-[12px] font-medium bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] shrink-0";
-          expireBadge.textContent = isPermanent ? "長期有效" : "期限：" + item.expireDate;
-
-          row.appendChild(leftCol);
-          row.appendChild(expireBadge);
+          row.appendChild(numTag);
+          row.appendChild(contentText);
           listWrap.appendChild(row);
         });
 
         groupCard.appendChild(listWrap);
         bulletinContainer.appendChild(groupCard);
       });
-
-      bulletinSummaryBadge.textContent = "共 " + groups.length + " 個年級分類・" + totalCount + " 則有效公告";
     }
   </script>
 </body>
