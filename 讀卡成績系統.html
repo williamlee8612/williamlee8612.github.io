@@ -12,6 +12,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 引入 FontAwesome 6.5.1 圖示庫 -->
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <!-- 引入 SheetJS 套件（支援直接匯出原生 Excel .xlsx 檔並鎖定純文字格式） -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     /* 全局盒模型重置 */
     * {
@@ -613,11 +615,11 @@
           </div>
         </div>
 
-        <!-- 第 4 橫列・第 3 欄：匯出 CSV 與 清空重設 -->
+        <!-- 第 4 橫列・第 3 欄：匯出 Excel 與 清空重設 -->
         <div class="grid-cell-box grid-row-4-divider">
           <button id="btnExport" type="button" class="btn-omr-primary" disabled>
-            <i class="fa-solid fa-file-csv"></i>
-            <span>匯出 CSV</span>
+            <i class="fa-solid fa-file-excel"></i>
+            <span>匯出 Excel</span>
           </button>
 
           <button id="btnResetAll" type="button" class="btn-omr-secondary" title="清除目前配分、答案卡與所有閱卷結果並恢復預設值">
@@ -1495,30 +1497,78 @@
       tableBody.appendChild(tr);
     }
 
-    // 匯出 UTF-8 BOM 成績單 CSV
-    function exportGradeSheetCsv() {
+    // 匯出原生 Excel (.xlsx) 成績單（鎖定純文字欄位，防止 - 開頭被誤判為公式並保留前導零）
+    function exportGradeSheetExcel() {
       if (gradeRecords.length === 0) return;
 
-      let csvContent = "\uFEFF";
-      csvContent += "序號,原始檔名,學生學號,學生姓名,原始作答明細,成績單對照模式,學生得分,滿分,答對題數,總題數\n";
+      if (typeof XLSX === "undefined") {
+        alert("Excel 匯出元件尚未載入完成，請確認網路連線後再試。");
+        return;
+      }
 
+      const headers = [
+        "序號",
+        "原始檔名",
+        "學生學號",
+        "學生姓名",
+        "原始作答明細",
+        "成績單對照模式",
+        "學生得分",
+        "滿分",
+        "答對題數",
+        "總題數"
+      ];
+
+      const aoaData = [headers];
       gradeRecords.forEach(function (row) {
-        const safeFile = String(row.fileName).replace(/"/g, '""');
-        const safeName = String(row.studentName).replace(/"/g, '""');
-        csvContent += row.serialNo + ',"' + safeFile + '","' + row.studentID + '","' + safeName + '","' + row.activeAnswers + '","' + row.reportModeString + '",' + row.earnedScore + "," + row.fullScore + "," + row.correctCount + "," + row.totalCount + "\n";
+        aoaData.push([
+          row.serialNo,
+          String(row.fileName),
+          String(row.studentID),
+          String(row.studentName),
+          String(row.activeAnswers),
+          String(row.reportModeString),
+          row.earnedScore,
+          row.fullScore,
+          row.correctCount,
+          row.totalCount
+        ]);
       });
 
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
+      const worksheet = XLSX.utils.aoa_to_sheet(aoaData);
 
-      link.setAttribute("href", url);
-      link.setAttribute("download", "承智教育_讀卡成績單_" + new Date().toISOString().slice(0, 10) + ".csv");
-      document.body.appendChild(link);
+      // 強制將「學生學號(第2欄)」、「原始作答(第4欄)」、「成績單模式(第5欄)」鎖定為純文字型態
+      const textColIndexes = [2, 4, 5];
+      for (let r = 1; r < aoaData.length; r++) {
+        for (let c = 0; c < textColIndexes.length; c++) {
+          const colIdx = textColIndexes[c];
+          const cellRef = XLSX.utils.encode_cell({ r: r, c: colIdx });
+          if (worksheet[cellRef]) {
+            worksheet[cellRef].t = "s";
+            worksheet[cellRef].z = "@";
+          }
+        }
+      }
 
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      // 設定各欄位適當寬度，方便開啟時直接檢視
+      worksheet["!cols"] = [
+        { wch: 8 },
+        { wch: 24 },
+        { wch: 12 },
+        { wch: 14 },
+        { wch: 36 },
+        { wch: 36 },
+        { wch: 10 },
+        { wch: 8 },
+        { wch: 10 },
+        { wch: 8 }
+      ];
+
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "讀卡成績單");
+
+      const fileName = "承智教育_讀卡成績單_" + new Date().toISOString().slice(0, 10) + ".xlsx";
+      XLSX.writeFile(workbook, fileName);
     }
 
     // 綁定配分輸入框事件
@@ -1616,7 +1666,7 @@
     });
 
     document.getElementById("btnQueryRoster").addEventListener("click", queryStudentNamesByIds);
-    document.getElementById("btnExport").addEventListener("click", exportGradeSheetCsv);
+    document.getElementById("btnExport").addEventListener("click", exportGradeSheetExcel);
     document.getElementById("btnResetAll").addEventListener("click", resetAllSystemState);
 
     // 停用滑鼠右鍵與開發者工具快捷鍵
