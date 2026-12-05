@@ -17,6 +17,9 @@ https://williamlee8612.github.io/洞洞樂抽獎程式
 備註：純網站
 
 ### 家長端  
+https://williamlee8612.github.io  
+備註：班內生首頁  
+
 https://williamlee8612.github.io/線上補課系統  
 備註：串連Appsheet的輔助頁：補課系統設定
 
