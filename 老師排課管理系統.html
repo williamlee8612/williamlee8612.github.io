@@ -16,6 +16,9 @@
   <!-- 引入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- 引入 html2pdf.js 套件（支援直接產生並下載 A4 PDF 檔案） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
   <style>
     /* 全局盒模型重置 */
     * {
@@ -41,7 +44,7 @@
       -webkit-user-select: none;
     }
 
-    /* 允許頁首與頁尾文字輸入框正常選取編輯 */
+    /* 允許輸入框與下拉選單正常選取編輯 */
     input[type="text"],
     input[type="date"],
     select {
@@ -186,6 +189,28 @@
       cursor: not-allowed;
     }
 
+    /* 有未儲存變更時的醒目儲存按鈕樣式 */
+    .admin-btn-dirty {
+      background-color: #D97706;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
+      transition: background-color 0.15s ease;
+    }
+
+    .admin-btn-dirty:hover:not(:disabled) {
+      background-color: #B45309;
+    }
+
     .admin-btn-secondary {
       background-color: #FFFFFF;
       color: #1E293B;
@@ -207,20 +232,21 @@
       border-color: #94A3B8;
     }
 
-    /* 左側合併式「班級＋堂數」互動列（兼作快速排課筆刷與單班高亮） */
+    /* 左側緊密型「班級＋堂數」互動列（單一學期可容納 20+ 項） */
     .merged-class-row {
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: 5px 8px;
+      border-radius: 6px;
       border: 1px solid #E2E8F0;
       background-color: #F8FAFC;
-      font-size: 13px;
+      font-size: 12px;
       color: #1E293B;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      transition: all 0.15s ease;
+      gap: 6px;
+      line-height: 1.3;
+      transition: all 0.12s ease;
     }
 
     .merged-class-row:hover {
@@ -232,37 +258,40 @@
       background-color: #1E468A;
       color: #FFFFFF;
       border-color: #1E468A;
-      box-shadow: 0 2px 6px rgba(30, 70, 138, 0.25);
+      box-shadow: 0 1px 4px rgba(30, 70, 138, 0.25);
     }
 
-    /* 一屏免捲動月曆矩陣表格（高度自動填滿視窗，無需上下捲動） */
+    /* 可上下捲動月曆矩陣表格（格子可依多班排課自動撐高） */
     .calendar-matrix-table {
       width: 100%;
-      height: 100%;
       border-collapse: collapse;
       table-layout: fixed;
       border: 1px solid #CBD5E1;
     }
 
-    .calendar-matrix-table th {
-      height: 28px;
+    .calendar-matrix-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      height: 30px;
       background-color: #F8FAFC;
       color: #1E293B;
       font-size: 12px;
       font-weight: 700;
       text-align: center;
-      padding: 2px 4px;
+      padding: 4px;
       border: 1px solid #CBD5E1;
     }
 
     .calendar-matrix-table td {
       border: 1px solid #E2E8F0;
-      vertical-align: middle;
-      padding: 2px 3px;
-      font-size: 11px;
+      vertical-align: top;
+      padding: 4px;
+      min-height: 46px;
+      height: 46px;
+      font-size: 12px;
       background-color: #FFFFFF;
       cursor: pointer;
-      overflow: hidden;
       transition: background-color 0.12s ease;
     }
 
@@ -270,9 +299,10 @@
       background-color: #EFF6FF;
     }
 
+    /* 跨月份灰底儲存格（顯示日期但不可排課修改） */
     .calendar-matrix-table td.cell-other-month {
-      background-color: #F8FAFC;
-      cursor: default;
+      background-color: #F1F5F9 !important;
+      cursor: not-allowed !important;
     }
 
     .calendar-matrix-table td.cell-selected {
@@ -286,41 +316,55 @@
     }
 
     .slot-label-cell {
-      width: 46px;
+      width: 48px;
       background-color: #F8FAFC !important;
       color: #1E468A;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       text-align: center;
       vertical-align: middle !important;
       cursor: default !important;
-      padding: 0 !important;
+      padding: 2px 0 !important;
     }
 
     .date-header-cell {
       background-color: #EFF6FF !important;
       color: #1E468A;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       text-align: center;
       vertical-align: middle !important;
-      height: 22px !important;
-      padding: 0 2px !important;
+      min-height: 24px !important;
+      height: 24px !important;
+      padding: 2px !important;
       cursor: default !important;
     }
 
-    /* 格子內部課程膠囊容器：單行不換行整齊排列 */
+    /* 跨月份日期標題列樣式 */
+    .date-header-other-month {
+      background-color: #E2E8F0 !important;
+      color: #94A3B8 !important;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      vertical-align: middle !important;
+      min-height: 24px !important;
+      height: 24px !important;
+      padding: 2px !important;
+      cursor: not-allowed !important;
+    }
+
+    /* 格子內部課程膠囊容器：允許換行整齊堆疊，容納同格 3~4 個班級 */
     .cell-pills-wrap {
       display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
+      flex-wrap: wrap;
+      align-items: flex-start;
       justify-content: flex-start;
       gap: 3px;
       width: 100%;
-      overflow: hidden;
     }
 
-    /* 課程膠囊標籤：已公開（實心藍底、單行不換行） */
+    /* 課程膠囊標籤：已公開（實心藍底） */
     .course-pill-public {
       display: inline-flex;
       align-items: center;
@@ -329,18 +373,15 @@
       color: #1E3A8A;
       border: 1px solid #93C5FD;
       border-radius: 4px;
-      padding: 1px 5px;
+      padding: 2px 6px;
       font-size: 11px;
       font-weight: 600;
       line-height: 1.25;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       max-width: 100%;
-      flex-shrink: 1;
     }
 
-    /* 課程膠囊標籤：未公開（虛線灰底、單行不換行） */
+    /* 課程膠囊標籤：未公開（虛線灰底） */
     .course-pill-private {
       display: inline-flex;
       align-items: center;
@@ -349,15 +390,12 @@
       color: #475569;
       border: 1px dashed #94A3B8;
       border-radius: 4px;
-      padding: 1px 5px;
+      padding: 2px 6px;
       font-size: 11px;
       font-weight: 500;
       line-height: 1.25;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       max-width: 100%;
-      flex-shrink: 1;
     }
 
     /* 單班高亮聚焦模式：目標班級強調樣式 */
@@ -369,15 +407,12 @@
       color: #FFFFFF;
       border: 1px solid #1E3A8A;
       border-radius: 4px;
-      padding: 1px 6px;
+      padding: 2px 6px;
       font-size: 11px;
       font-weight: 700;
       line-height: 1.25;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       max-width: 100%;
-      flex-shrink: 0;
       box-shadow: 0 1px 2px rgba(30, 70, 138, 0.3);
     }
 
@@ -427,57 +462,12 @@
       font-size: 12px;
       color: #64748B;
     }
-
-    /* 向量級 A4 列印樣式 */
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 8mm;
-      }
-      html,
-      body.page-viewport-shell {
-        height: auto !important;
-        overflow: visible !important;
-        background-color: #FFFFFF !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .main-viewport-container {
-        width: 100% !important;
-        max-width: 100% !important;
-        padding: 0 !important;
-        overflow: visible !important;
-      }
-      .print-only-container {
-        display: block !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
-      }
-      .calendar-matrix-table {
-        width: 100% !important;
-        height: auto !important;
-        page-break-inside: avoid !important;
-      }
-      .calendar-matrix-table td {
-        height: 28pt !important;
-        padding: 2pt !important;
-      }
-      .cell-pills-wrap {
-        flex-wrap: wrap !important;
-        justify-content: center !important;
-      }
-    }
   </style>
 </head>
 <body class="page-viewport-shell">
 
   <!-- 頂部深藍導覽列 (64px) -->
-  <header class="admin-header-bar no-print">
+  <header class="admin-header-bar">
     <div class="flex items-center gap-2.5 min-w-0 flex-1">
       <i class="fa-solid fa-calendar-check text-[22px] text-[#BFDBFE] shrink-0"></i>
       <h1 class="admin-header-title truncate">
@@ -492,7 +482,7 @@
           <i class="fa-solid fa-sliders mr-1"></i>排課設定
         </button>
         <button id="nav-btn-print" type="button" onclick="switchMainView('print')" class="px-3 py-1 rounded-md text-xs font-bold text-[#BFDBFE] hover:text-white transition">
-          <i class="fa-solid fa-print mr-1"></i>匯出課表 PDF
+          <i class="fa-solid fa-file-pdf mr-1"></i>下載課表 PDF
         </button>
       </div>
 
@@ -512,14 +502,14 @@
   <!-- 主工作區：寬度 99% 一頁式滿版容器 -->
   <main class="main-viewport-container">
 
-    <!-- 靜態系統提示橫幅 -->
-    <div id="static-alert-box" style="display: none;" class="no-print"></div>
+    <!-- 靜態系統提示橫幅（自動消失） -->
+    <div id="static-alert-box" style="display: none;"></div>
 
     <!-- ==================== 視圖一：左控右曆主畫面 ==================== -->
     <div id="view-schedule" class="grid grid-cols-1 lg:grid-cols-12 gap-3 flex-1 min-h-0 overflow-hidden">
 
-      <!-- 左半邊：全高度單一卡片（學期選單 ＋ 起訖區間 ＋ 班級堂數合併列表） -->
-      <aside class="lg:col-span-3 admin-card-box flex flex-col gap-2.5 h-full min-h-0 overflow-hidden">
+      <!-- 左半邊：全高度單一卡片（學期選單 ＋ 起訖區間 ＋ 關鍵字快篩 ＋ 緊密班級堂數列表） -->
+      <aside class="lg:col-span-3 admin-card-box flex flex-col gap-2 h-full min-h-0 overflow-hidden">
         <!-- 標題與學期下拉選單 -->
         <div class="flex items-center justify-between gap-2 shrink-0">
           <span class="text-sm font-bold text-[#1E293B] whitespace-nowrap">
@@ -531,7 +521,7 @@
         </div>
 
         <!-- 統計起訖日期與「連動月份／固定區間」切換 -->
-        <div class="bg-[#F8FAFC] p-2.5 rounded-lg border border-[#E2E8F0] flex flex-col gap-1.5 shrink-0">
+        <div class="bg-[#F8FAFC] p-2 rounded-lg border border-[#E2E8F0] flex flex-col gap-1.5 shrink-0">
           <div class="flex items-center justify-between gap-2">
             <label for="stat-start-date" class="text-xs font-bold text-[#1E293B]">起：</label>
             <input type="date" id="stat-start-date" onchange="onManualStatDateChange()" class="admin-form-control flex-1 text-xs py-1">
@@ -549,6 +539,15 @@
           </div>
         </div>
 
+        <!-- 班級與活動關鍵字快篩框 -->
+        <div class="relative shrink-0">
+          <i class="fa-solid fa-magnifying-glass text-xs text-[#94A3B8] absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="class-search-input" oninput="onClassSearchInput()" placeholder="快篩班級或活動關鍵字..." class="admin-form-control w-full pl-7 pr-7 py-1 text-xs">
+          <button id="btn-clear-search" type="button" style="display: none;" onclick="clearClassSearch()" class="text-xs text-[#94A3B8] hover:text-[#1E293B] absolute right-2 top-1/2 -translate-y-1/2">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
         <!-- 快速筆刷＋單班高亮聚焦操作提示 -->
         <div id="brush-hint-bar" class="text-xs text-[#1E293B] bg-[#EFF6FF] px-2.5 py-1.5 rounded-lg border border-[#BFDBFE] flex items-center justify-between gap-2 shrink-0">
           <span id="brush-status-hint" class="truncate">請先選擇上方學期</span>
@@ -557,26 +556,26 @@
           </button>
         </div>
 
-        <!-- 班級與堂數清單（未選學期前留白，選定後顯示「班名 ＋ 已排X堂/公開Y堂」） -->
-        <div id="merged-class-stat-list" class="flex-1 min-h-0 overflow-y-auto custom-scroll flex flex-col gap-1.5 pr-0.5">
+        <!-- 班級與堂數清單（開放上下捲動、緊密排版、格式：已排X堂/公開Y堂） -->
+        <div id="merged-class-stat-list" class="flex-1 min-h-0 overflow-y-auto custom-scroll flex flex-col gap-1 pr-0.5">
           <div class="text-xs text-[#64748B] text-center py-10">請先從上方下拉選單選擇學期</div>
         </div>
       </aside>
 
-      <!-- 右半邊：一屏免捲動月曆主體 (佔 9 欄) -->
+      <!-- 右半邊：可上下捲動月曆主體 (佔 9 欄) -->
       <section class="lg:col-span-9 admin-card-box flex flex-col h-full min-h-0 overflow-hidden">
 
         <!-- 頂部月份與儲存操作列 -->
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-[#E2E8F0] shrink-0">
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="changeMonth(-1)" class="admin-btn-secondary">
+            <button type="button" onclick="changeMonth(-1)" title="上個月（鍵盤左方向鍵）" class="admin-btn-secondary">
               <i class="fa-solid fa-chevron-left"></i>上個月
             </button>
             <h2 id="display-month-title" class="text-lg font-bold text-[#1E293B] px-2 min-w-[125px] text-center">載入中...</h2>
             <button type="button" onclick="jumpToCurrentMonth()" class="admin-btn-secondary text-xs">
               本月
             </button>
-            <button type="button" onclick="changeMonth(1)" class="admin-btn-secondary">
+            <button type="button" onclick="changeMonth(1)" title="下個月（鍵盤右方向鍵）" class="admin-btn-secondary">
               下個月<i class="fa-solid fa-chevron-right"></i>
             </button>
           </div>
@@ -595,37 +594,37 @@
 
             <button id="btn-save-cloud" type="button" onclick="saveSchedulesToCloud()" class="admin-btn-primary">
               <i class="fa-solid fa-floppy-disk"></i>
-              <span>儲存變更</span>
+              <span id="btn-save-text">儲存變更</span>
             </button>
           </div>
         </div>
 
         <!-- 精簡操作提示與圖例列 -->
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-xs text-[#64748B] shrink-0">
-          <span id="calendar-mode-tip">請先選擇左側「學期」以檢視該學期課表；點選左側班級可啟動快速排課，直接點月曆格子可多選排課</span>
+          <span id="calendar-mode-tip">請先選擇左側「學期」以顯示該學期課程；新排入課程預設為「未公開」，可按「本月全公開」一次發布</span>
           <div class="flex items-center gap-3 shrink-0">
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#DBEAFE] border border-[#93C5FD] inline-block"></span>已公開</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#F1F5F9] border border-dashed border-[#94A3B8] inline-block"></span>未公開</span>
           </div>
         </div>
 
-        <!-- 月曆表格容器（自動填滿剩餘視窗高度，一屏完整呈現整月） -->
-        <div id="admin-calendar-container" class="flex-1 min-h-0 overflow-hidden"></div>
+        <!-- 月曆表格容器（開放上下捲動，支援格子自動撐高換行） -->
+        <div id="admin-calendar-container" class="flex-1 min-h-0 overflow-y-auto overflow-x-auto custom-scroll"></div>
       </section>
 
     </div>
 
-    <!-- ==================== 視圖二：匯出 A4 行事曆視圖 ==================== -->
+    <!-- ==================== 視圖二：直接下載 A4 課表 PDF 視圖 ==================== -->
     <div id="view-print" style="display: none;" class="flex-1 min-h-0 overflow-y-auto custom-scroll pr-1">
-      <!-- 列印設定控制卡 (列印時隱藏) -->
-      <div class="admin-card-box mb-3 no-print">
+      <!-- PDF 設定控制卡 -->
+      <div class="admin-card-box mb-3">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pb-3 mb-3 border-b border-[#E2E8F0]">
           <div>
-            <label for="print-header-input" class="block text-xs font-bold text-[#1E293B] mb-1">列印頁首標題：</label>
-            <input type="text" id="print-header-input" oninput="syncPrintTexts()" placeholder="例：承智教育 課程行事曆" class="admin-form-control w-full">
+            <label for="print-header-input" class="block text-xs font-bold text-[#1E293B] mb-1">PDF 頁首標題：</label>
+            <input type="text" id="print-header-input" oninput="syncPrintTexts()" placeholder="例：承智教育 2026年12月 課程行事曆" class="admin-form-control w-full">
           </div>
           <div>
-            <label for="print-footer-input" class="block text-xs font-bold text-[#1E293B] mb-1">列印頁尾備註：</label>
+            <label for="print-footer-input" class="block text-xs font-bold text-[#1E293B] mb-1">PDF 頁尾備註：</label>
             <input type="text" id="print-footer-input" oninput="syncPrintTexts()" placeholder="例：如有調課或停課將另行通知" class="admin-form-control w-full">
           </div>
         </div>
@@ -633,7 +632,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex-1">
             <div class="flex items-center gap-2 mb-1.5">
-              <span class="text-xs font-bold text-[#1E293B]">選擇列印班級：</span>
+              <span class="text-xs font-bold text-[#1E293B]">選擇納入課表的班級：</span>
               <button type="button" onclick="toggleAllPrintClasses(true)" class="text-xs text-[#1E468A] font-bold hover:underline">全選</button>
               <span class="text-[#CBD5E1]">|</span>
               <button type="button" onclick="toggleAllPrintClasses(false)" class="text-xs text-[#64748B] font-bold hover:underline">全不選</button>
@@ -641,15 +640,15 @@
             <div id="print-class-checkboxes" class="flex flex-wrap gap-3 bg-[#F8FAFC] p-2.5 rounded-lg border border-[#E2E8F0]"></div>
           </div>
 
-          <button type="button" onclick="window.print()" class="admin-btn-primary">
-            <i class="fa-solid fa-file-pdf"></i>
-            <span>匯出 A4 PDF</span>
+          <button id="btn-download-pdf" type="button" onclick="downloadSchedulePdf()" class="admin-btn-primary">
+            <i class="fa-solid fa-file-arrow-down"></i>
+            <span>直接下載 A4 PDF</span>
           </button>
         </div>
       </div>
 
-      <!-- A4 列印預覽容器 -->
-      <div class="admin-card-box print-only-container">
+      <!-- A4 PDF 預覽與匯出目標區 -->
+      <div id="pdf-export-target" class="admin-card-box bg-white">
         <div id="print-header-preview" class="text-center text-xl font-bold text-[#1E468A] mb-3"></div>
         <div id="print-calendar-container"></div>
         <div id="print-footer-preview" class="mt-3 pt-2 border-t border-[#E2E8F0] text-xs text-[#64748B]"></div>
@@ -658,25 +657,25 @@
 
   </main>
 
-  <!-- 底部公版版權列 (24px，列印時隱藏) -->
-  <footer class="footer-bar no-print">
+  <!-- 底部公版版權列 (24px) -->
+  <footer class="footer-bar">
     © 2026 承智教育 承智補習班版權所有
   </footer>
 
   <!-- ==================== 彈窗：單格多班排課與公開設定 Modal ==================== -->
-  <div id="slot-edit-modal" style="display: none;" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4 no-print">
+  <div id="slot-edit-modal" style="display: none;" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-xl border border-[#E2E8F0] shadow-xl w-full max-w-md max-h-[82vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 bg-[#1E468A] text-white flex items-center justify-between">
         <div>
           <h3 id="modal-slot-title" class="text-base font-bold">時段排課設定</h3>
-          <p class="text-xs text-[#BFDBFE] mt-0.5">勾選上課班級，並設定是否公開至系統</p>
+          <p class="text-xs text-[#BFDBFE] mt-0.5">勾選上課班級（新排入預設未公開，可個別勾選公開）</p>
         </div>
         <button type="button" onclick="closeSlotModal()" class="text-white/80 hover:text-white text-lg">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="p-4 overflow-y-auto custom-scroll flex-1 flex flex-col gap-2" id="modal-class-list"></div>
+      <div class="p-4 overflow-y-auto custom-scroll flex-1 flex flex-col gap-1.5" id="modal-class-list"></div>
 
       <div class="px-5 py-3 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-end gap-2">
         <button type="button" onclick="closeSlotModal()" class="admin-btn-secondary">取消</button>
@@ -688,7 +687,7 @@
   </div>
 
   <!-- 全畫面 Loading 遮罩 -->
-  <div id="global-loading-mask" style="display: none;" class="fixed inset-0 bg-slate-900/45 z-50 flex items-center justify-center no-print">
+  <div id="global-loading-mask" style="display: none;" class="fixed inset-0 bg-slate-900/45 z-50 flex items-center justify-center">
     <div class="bg-slate-800 text-white px-6 py-4 rounded-xl shadow-lg flex items-center gap-3 text-sm font-semibold">
       <i class="fa-solid fa-spinner fa-spin text-[#3B82F6] text-lg"></i>
       <span id="global-loading-text">載入中...</span>
@@ -696,7 +695,7 @@
   </div>
 
   <!-- 右下角快捷微提示 -->
-  <div id="mini-toast-box" style="display: none;" class="fixed bottom-8 right-4 bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-lg z-40 no-print"></div>
+  <div id="mini-toast-box" style="display: none;" class="fixed bottom-8 right-4 bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-lg z-40"></div>
 
   <!-- ==================== 業務邏輯 JavaScript ==================== -->
   <script>
@@ -714,12 +713,14 @@
 
     let currentYear, currentMonth;   // 當前檢視年月 (0-indexed)
     let currentTermFilter = "";      // 當前學期篩選（預設空字串，選取後才顯示班級與課表）
+    let classSearchKeyword = "";     // 左側班級關鍵字快篩字串
     let activeBrushClassKey = null;  // 快速排課筆刷＋單班高亮聚焦選中的班級 Key
     let selectedCell = null;         // 當前選取的格子 { date, slot }
     let copiedCellItems = null;      // 複製的格子課程陣列
     let activeModalCell = null;      // 當前彈窗編輯的格子
     let printSelectedClasses = new Set();
     let miniToastTimer = null;
+    let staticAlertTimer = null;
 
     // 網頁初始化
     window.onload = function () {
@@ -731,7 +732,7 @@
       syncStatDatesToCurrentMonth(false);
       document.addEventListener("keydown", handleGlobalKeydown);
 
-      // 停用滑鼠右鍵與開發者工具快捷鍵
+      // 停用滑鼠右鍵
       document.addEventListener("contextmenu", function (e) {
         e.preventDefault();
       });
@@ -804,13 +805,16 @@
       undoHistoryStack = [];
       activeBrushClassKey = null;
       currentTermFilter = "";
+      classSearchKeyword = "";
+      document.getElementById("class-search-input").value = "";
+      document.getElementById("btn-clear-search").style.display = "none";
 
       // 填充學期下拉選單（預設選項為「請選擇學期」）
       const termSelect = document.getElementById("term-filter-select");
       termSelect.innerHTML = '<option value="">請選擇學期</option>';
       allTerms.forEach(function (term) {
         const count = allClasses.filter(function (c) { return c.term === term; }).length;
-        termSelect.innerHTML += '<option value="' + escapeHtml(term) + '">' + escapeHtml(term) + " (" + count + "班)</option>";
+        termSelect.innerHTML += '<option value="' + escapeHtml(term) + '">' + escapeHtml(term) + " (" + count + "項)</option>";
       });
       termSelect.value = "";
 
@@ -893,7 +897,24 @@
       renderAllViews();
     }
 
-    // 取得左側列表與月曆應顯示的班級（未選學期時回傳空陣列，保持空白）
+    // 關鍵字快篩輸入處理
+    function onClassSearchInput() {
+      const inputEl = document.getElementById("class-search-input");
+      classSearchKeyword = inputEl.value.trim().toLowerCase();
+      document.getElementById("btn-clear-search").style.display = classSearchKeyword ? "inline-block" : "none";
+      renderMergedClassAndStatsList();
+    }
+
+    // 清除關鍵字快篩
+    function clearClassSearch() {
+      const inputEl = document.getElementById("class-search-input");
+      inputEl.value = "";
+      classSearchKeyword = "";
+      document.getElementById("btn-clear-search").style.display = "none";
+      renderMergedClassAndStatsList();
+    }
+
+    // 取得該學期全部班級（未選學期時回傳空陣列）
     function getSelectedTermClasses() {
       if (!currentTermFilter) return [];
       return allClasses.filter(function (c) { return c.term === currentTermFilter; });
@@ -912,7 +933,7 @@
       renderPrintView();
     }
 
-    // 渲染左側合併式「班級列表＋即時堂數統計」（格式：已排X堂/公開Y堂）
+    // 渲染左側緊密型「班級列表＋即時堂數統計」（格式：已排X堂/公開Y堂）
     function renderMergedClassAndStatsList() {
       const container = document.getElementById("merged-class-stat-list");
       const hintElem = document.getElementById("brush-status-hint");
@@ -924,7 +945,7 @@
       if (!currentTermFilter) {
         hintElem.innerText = "請先選擇上方學期";
         clearBtn.style.display = "none";
-        tipElem.innerText = "請先於左側選擇「學期」以顯示該學期課程；點選班級可啟動快速排課，直接點月曆格子可多選排課";
+        tipElem.innerText = "請先於左側選擇「學期」以顯示該學期課程；新排入課程預設為「未公開」，可按「本月全公開」一次發布";
         container.innerHTML = '<div class="text-xs text-[#64748B] text-center py-10">請先從上方下拉選單選擇學期</div>';
         return;
       }
@@ -934,15 +955,25 @@
         const shortTitle = activeObj ? activeObj.name : activeBrushClassKey;
         hintElem.innerHTML = "快速排課＋聚焦：<strong>" + escapeHtml(shortTitle) + "</strong>";
         clearBtn.style.display = "inline-block";
-        tipElem.innerHTML = "目前鎖定【<strong>" + escapeHtml(shortTitle) + "</strong>】：點擊月曆格子可直接排入或移除該班課程";
+        tipElem.innerHTML = "目前鎖定【<strong>" + escapeHtml(shortTitle) + "</strong>】：點月曆格子可直接排入（預設未公開）或移除該班課程";
       } else {
         hintElem.innerText = "點擊班級可啟動「快速排課＋單班高亮」";
         clearBtn.style.display = "none";
-        tipElem.innerText = "點擊左側班級可啟動「快速排課＋單班高亮」；直接點擊月曆格子可開啟多選排課視窗";
+        tipElem.innerText = "點左側班級可啟動「快速排課（預設未公開）＋單班高亮」；直接點月曆格子可開啟多選排課視窗";
       }
 
       if (termClasses.length === 0) {
         container.innerHTML = '<div class="text-xs text-[#64748B] text-center py-8">此學期尚無班級資料</div>';
+        return;
+      }
+
+      // 依關鍵字過濾左側顯示項目
+      const filteredClasses = classSearchKeyword
+        ? termClasses.filter(function (c) { return c.name.toLowerCase().indexOf(classSearchKeyword) !== -1; })
+        : termClasses;
+
+      if (filteredClasses.length === 0) {
+        container.innerHTML = '<div class="text-xs text-[#64748B] text-center py-8">找不到符合「' + escapeHtml(classSearchKeyword) + '」的項目</div>';
         return;
       }
 
@@ -962,7 +993,7 @@
       });
 
       // 渲染每一列：左側顯示精簡班系名稱，右側同列顯示「已排X堂/公開Y堂」
-      container.innerHTML = termClasses.map(function (cls) {
+      container.innerHTML = filteredClasses.map(function (cls) {
         const isActive = activeBrushClassKey === cls.key;
         const stat = countMap.get(cls.key) || { total: 0, publicCount: 0 };
         const badgeClass = isActive
@@ -973,7 +1004,7 @@
           'class="merged-class-row ' + (isActive ? "brush-active" : "") + '" ' +
           'title="' + escapeHtml(cls.name) + '（點擊切換快速排課與月曆高亮）">' +
           '<span class="font-bold truncate">' + escapeHtml(cls.name) + '</span>' +
-          '<span class="text-[11px] font-semibold px-2 py-0.5 rounded shrink-0 ' + badgeClass + '">' +
+          '<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded shrink-0 ' + badgeClass + '">' +
           "已排" + stat.total + "堂/公開" + stat.publicCount + "堂" +
           "</span>" +
           "</div>";
@@ -989,7 +1020,7 @@
         activeBrushClassKey = classKey;
         const clsObj = allClasses.find(function (c) { return c.key === classKey; });
         const label = clsObj ? clsObj.name : classKey;
-        showMiniToast("已鎖定【" + label + "】：月曆已高亮顯示，點格子可直接增減課程");
+        showMiniToast("已鎖定【" + label + "】：點月曆格子可直接增減課程（預設未公開）");
       }
       renderMergedClassAndStatsList();
       renderAdminCalendar();
@@ -1002,7 +1033,7 @@
       renderAdminCalendar();
     }
 
-    // 渲染右側一屏免捲動月曆矩陣（未選學期前呈現空白月曆，選定後顯示精簡班名且單行不換行）
+    // 渲染右側可上下捲動月曆矩陣（跨月灰底格顯示日期但不可修改，同格多班自動換行堆疊）
     function renderAdminCalendar() {
       const container = document.getElementById("admin-calendar-container");
       const allowedKeys = getCalendarAllowedClassKeySet();
@@ -1016,7 +1047,6 @@
       const iterDate = new Date(firstDay);
       iterDate.setDate(iterDate.getDate() - diffToMonday);
 
-      // 先計算當月實際包含幾週（4～6 週），以自動均分列高確保一屏完整顯示
       const weeksList = [];
       for (let week = 0; week < 6; week++) {
         const weekDays = [];
@@ -1031,22 +1061,30 @@
       let html = '<table class="calendar-matrix-table">' +
         "<thead>" +
         "<tr>" +
-        '<th style="width: 46px;">時段</th>' +
+        '<th style="width: 48px;">時段</th>' +
         "<th>週一</th><th>週二</th><th>週三</th><th>週四</th><th>週五</th><th>週六</th><th>週日</th>" +
         "</tr>" +
         "</thead>" +
         "<tbody>";
 
       weeksList.forEach(function (weekDays) {
-        // 週日期標題列
+        // 週日期標題列（跨月份灰底格亦清楚顯示日期）
         html += '<tr class="week-divider-row"><td class="date-header-cell">日期</td>';
         weekDays.forEach(function (d) {
           const inMonth = d.getMonth() === currentMonth;
           const dStr = formatSlashDate(d);
           const isToday = dStr === todayStr;
-          html += '<td class="date-header-cell ' + (inMonth ? "" : "cell-other-month") + '">' +
-            (inMonth ? (d.getMonth() + 1) + "/" + d.getDate() + (isToday ? ' <span class="text-[#EF4444]">(今)</span>' : "") : "") +
-            "</td>";
+          const dateLabel = (d.getMonth() + 1) + "/" + d.getDate();
+
+          if (inMonth) {
+            html += '<td class="date-header-cell">' +
+              dateLabel + (isToday ? ' <span class="text-[#EF4444]">(今)</span>' : "") +
+              "</td>";
+          } else {
+            html += '<td class="date-header-other-month" title="跨月份日期（請切換至該月份編輯）">' +
+              dateLabel +
+              "</td>";
+          }
         });
         html += "</tr>";
 
@@ -1056,7 +1094,7 @@
           weekDays.forEach(function (d) {
             const inMonth = d.getMonth() === currentMonth;
             if (!inMonth) {
-              html += '<td class="cell-other-month"></td>';
+              html += '<td class="cell-other-month" title="跨月份日期不可修改"></td>';
               return;
             }
 
@@ -1115,7 +1153,7 @@
 
       selectedCell = { date: dateStr, slot: slot };
 
-      // 若處於「快速筆刷＋單班聚焦」狀態：直接排入或移除該班，並即時跳動左側堂數
+      // 若處於「快速筆刷＋單班聚焦」狀態：直接排入（預設未公開）或移除該班
       if (activeBrushClassKey) {
         pushUndoSnapshot();
         const existIdx = schedulesData.findIndex(function (s) {
@@ -1129,7 +1167,7 @@
             date: dateStr,
             slot: slot,
             classKey: activeBrushClassKey,
-            isPublic: true
+            isPublic: false
           });
         }
 
@@ -1145,7 +1183,7 @@
               date: dateStr,
               slot: slot,
               classKey: activeBrushClassKey,
-              isPublic: true
+              isPublic: false
             });
           }
         }
@@ -1159,7 +1197,7 @@
       openSlotEditModal(dateStr, slot);
     }
 
-    // 開啟單格多班排課與公開設定彈窗（純排課設定，不含聯絡本）
+    // 開啟單格多班排課與公開設定彈窗（新排入預設未公開）
     function openSlotEditModal(dateStr, slot) {
       activeModalCell = { date: dateStr, slot: slot };
       document.getElementById("modal-slot-title").innerText = dateStr + " 【" + slot + "】時段排課設定";
@@ -1184,16 +1222,16 @@
       targetClasses.forEach(function (cls, idx) {
         const existing = existingMap.get(cls.key);
         const isChecked = Boolean(existing);
-        const isPublic = existing ? existing.isPublic : true;
+        const isPublic = existing ? existing.isPublic : false;
 
-        html += '<div class="border rounded-lg p-3 transition ' + (isChecked ? "bg-[#EFF6FF] border-[#93C5FD]" : "bg-white border-[#E2E8F0]") + '">' +
+        html += '<div class="border rounded-lg px-3 py-2 transition ' + (isChecked ? "bg-[#EFF6FF] border-[#93C5FD]" : "bg-white border-[#E2E8F0]") + '">' +
           '<div class="flex items-center justify-between gap-2">' +
-          '<label class="flex items-center gap-2.5 cursor-pointer flex-1">' +
+          '<label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">' +
           '<input type="checkbox" id="modal-chk-' + idx + '" ' + (isChecked ? "checked" : "") +
-          ' onchange="toggleModalRowStyle(' + idx + ')" class="w-4 h-4 accent-[#1E468A] cursor-pointer">' +
-          '<span class="text-sm font-bold text-[#1E293B]">' + escapeHtml(cls.name) + "</span>" +
+          ' onchange="toggleModalRowStyle(' + idx + ')" class="w-4 h-4 accent-[#1E468A] cursor-pointer shrink-0">' +
+          '<span class="text-sm font-bold text-[#1E293B] truncate">' + escapeHtml(cls.name) + "</span>" +
           "</label>" +
-          '<label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer px-2.5 py-1 rounded-md bg-white border border-[#CBD5E1]">' +
+          '<label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer px-2 py-0.5 rounded-md bg-white border border-[#CBD5E1] shrink-0">' +
           '<input type="checkbox" id="modal-pub-' + idx + '" ' + (isPublic ? "checked" : "") + ' class="accent-[#10B981] cursor-pointer">' +
           '<span class="text-[#1E293B]">公開</span>' +
           "</label>" +
@@ -1246,7 +1284,7 @@
             date: date,
             slot: slot,
             classKey: cls.key,
-            isPublic: pub ? pub.checked : true
+            isPublic: pub ? pub.checked : false
           });
         }
       });
@@ -1302,7 +1340,6 @@
       });
 
       const btn = document.getElementById("btn-save-cloud");
-      const originalHtml = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>儲存中...</span>';
 
@@ -1314,9 +1351,11 @@
       hideLoadingMask();
 
       btn.disabled = false;
-      btn.innerHTML = originalHtml;
 
-      if (!res || !res.data) return;
+      if (!res || !res.data) {
+        updateSyncBadge();
+        return;
+      }
 
       schedulesData = schedulesData.filter(function (s) {
         return dirtyMonthsArr.indexOf(s.date.substring(0, 7)) === -1;
@@ -1392,7 +1431,7 @@
       renderMergedClassAndStatsList();
     }
 
-    // ==================== 列印 PDF 視圖邏輯 ====================
+    // ==================== 直接下載 A4 課表 PDF 視圖邏輯 ====================
     function switchMainView(viewName) {
       const viewSchedule = document.getElementById("view-schedule");
       const viewPrint = document.getElementById("view-print");
@@ -1409,6 +1448,11 @@
         viewPrint.style.display = "block";
         btnPrint.className = "px-3 py-1 rounded-md text-xs font-bold bg-white text-[#1E468A] transition";
         btnSchedule.className = "px-3 py-1 rounded-md text-xs font-bold text-[#BFDBFE] hover:text-white transition";
+
+        const headerInput = document.getElementById("print-header-input");
+        if (!headerInput.value) {
+          headerInput.value = "承智教育 " + currentYear + "年" + String(currentMonth + 1).padStart(2, "0") + "月 課程行事曆";
+        }
         renderPrintView();
       }
     }
@@ -1468,7 +1512,7 @@
       let html = '<table class="calendar-matrix-table">' +
         "<thead>" +
         "<tr>" +
-        '<th style="width: 46px;">時段</th>' +
+        '<th style="width: 48px;">時段</th>' +
         "<th>週一</th><th>週二</th><th>週三</th><th>週四</th><th>週五</th><th>週六</th><th>週日</th>" +
         "</tr>" +
         "</thead>" +
@@ -1484,9 +1528,12 @@
         html += '<tr class="week-divider-row"><td class="date-header-cell">日期</td>';
         weekDays.forEach(function (d) {
           const inMonth = d.getMonth() === currentMonth;
-          html += '<td class="date-header-cell ' + (inMonth ? "" : "cell-other-month") + '">' +
-            (inMonth ? (d.getMonth() + 1) + "/" + d.getDate() : "") +
-            "</td>";
+          const dateLabel = (d.getMonth() + 1) + "/" + d.getDate();
+          if (inMonth) {
+            html += '<td class="date-header-cell">' + dateLabel + "</td>";
+          } else {
+            html += '<td class="date-header-other-month">' + dateLabel + "</td>";
+          }
         });
         html += "</tr>";
 
@@ -1519,6 +1566,42 @@
       container.innerHTML = html;
     }
 
+    // 直接產生並下載 A4 PDF 檔案（不跳出系統列印對話框）
+    async function downloadSchedulePdf() {
+      if (typeof html2pdf === "undefined") {
+        alert("PDF 匯出元件尚未載入完成，請確認網路連線後再試。");
+        return;
+      }
+
+      const targetEl = document.getElementById("pdf-export-target");
+      const btn = document.getElementById("btn-download-pdf");
+      const originalHtml = btn.innerHTML;
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>產生 PDF 中...</span>';
+      showLoadingMask("正在產生 A4 課表 PDF 檔案...");
+
+      const fileName = "承智教育_" + currentYear + "年" + String(currentMonth + 1).padStart(2, "0") + "月_課表.pdf";
+      const options = {
+        margin: [8, 8, 8, 8],
+        filename: fileName,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, letterRendering: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+
+      try {
+        await html2pdf().set(options).from(targetEl).save();
+        showStaticAlert("success", "已成功下載「" + fileName + "」");
+      } catch (err) {
+        showStaticAlert("warning", "PDF 產生失敗：" + err.message);
+      } finally {
+        hideLoadingMask();
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
     // ==================== 鍵盤快捷鍵與復原管理 ====================
     function pushUndoSnapshot() {
       if (undoHistoryStack.length >= 20) undoHistoryStack.shift();
@@ -1537,6 +1620,18 @@
       if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].indexOf(document.activeElement.tagName) !== -1) return;
       if (document.getElementById("slot-edit-modal").style.display === "flex") {
         if (e.key === "Escape") closeSlotModal();
+        return;
+      }
+
+      // 支援左右方向鍵快速翻閱上個月／下個月
+      if (e.key === "ArrowLeft" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        changeMonth(-1);
+        return;
+      }
+      if (e.key === "ArrowRight" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        changeMonth(1);
         return;
       }
 
@@ -1619,12 +1714,19 @@
 
     function updateSyncBadge() {
       const tag = document.getElementById("sync-status-tag");
-      if (dirtyMonthsSet.size > 0) {
+      const saveBtn = document.getElementById("btn-save-cloud");
+      const dirtyCount = dirtyMonthsSet.size;
+
+      if (dirtyCount > 0) {
         tag.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-300";
         tag.innerHTML = '<i class="fa-solid fa-circle-dot mr-1"></i>有未儲存變更';
+        saveBtn.className = "admin-btn-dirty";
+        saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>儲存變更 (' + dirtyCount + "個月)</span>";
       } else {
         tag.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]";
         tag.innerHTML = '<i class="fa-solid fa-check-circle mr-1"></i>已同步';
+        saveBtn.className = "admin-btn-primary";
+        saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>儲存變更</span>';
       }
     }
 
@@ -1644,10 +1746,12 @@
       }
     }
 
+    // 顯示頂部提示橫幅（成功 3 秒自動消失，警告 5 秒自動消失）
     function showStaticAlert(type, message) {
       const box = document.getElementById("static-alert-box");
-      box.className = type === "success" ? "alert-banner-success" : "alert-banner-warning";
-      const icon = type === "success" ? "fa-circle-check" : "fa-triangle-exclamation";
+      const isSuccess = type === "success";
+      box.className = isSuccess ? "alert-banner-success" : "alert-banner-warning";
+      const icon = isSuccess ? "fa-circle-check" : "fa-triangle-exclamation";
       box.innerHTML =
         '<div class="flex items-center gap-2">' +
         '<i class="fa-solid ' + icon + '"></i>' +
@@ -1655,9 +1759,18 @@
         "</div>" +
         '<button type="button" onclick="hideStaticAlert()" class="text-xs opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>';
       box.style.display = "flex";
+
+      if (staticAlertTimer) clearTimeout(staticAlertTimer);
+      staticAlertTimer = setTimeout(function () {
+        hideStaticAlert();
+      }, isSuccess ? 3000 : 5000);
     }
 
     function hideStaticAlert() {
+      if (staticAlertTimer) {
+        clearTimeout(staticAlertTimer);
+        staticAlertTimer = null;
+      }
       document.getElementById("static-alert-box").style.display = "none";
     }
 
